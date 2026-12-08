@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f3ea">
+  <title>Ahmet Can Karaoğlan | Applied AI &amp; Document Intelligence</title>
+  <meta name="description" content="Ahmet Can Karaoğlan, Senior Data Scientist at ING Türkiye. Production document AI, graph learning for financial crime, and research on how models link information to evidence.">
+  <link rel="icon" href="assets/mark.png">
+  <link rel="canonical" href="https://ahmetcankaraoglan.github.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Ahmet Can Karaoğlan | Applied AI &amp; Document Intelligence">
+  <meta property="og:description" content="Selected work, research questions, and the road from Gaziantep to applied AI.">
+  <meta property="og:url" content="https://ahmetcankaraoglan.github.io/">
+  <meta property="og:image" content="https://ahmetcankaraoglan.github.io/assets/social.jpg">
+  <meta property="og:image:width" content="800">
+  <meta property="og:image:height" content="800">
+  <meta property="og:image:alt" content="Ahmet Can Karaoğlan, Senior Data Scientist">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="Ahmet Can Karaoğlan, home">AC<span>K</span></a>
+      <nav class="nav" aria-label="Main">
+        <a href="#work">Work</a>
+        <a href="#research">Research</a>
+        <a href="#journey">Journey</a>
+        <a href="#writing" class="nav-writing">Writing</a>
+      </nav>
+      <a class="cv-link" href="assets/Ahmet-Can-Karaoglan-CV.pdf">CV <span>PDF</span></a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero wrap" aria-labelledby="intro-title">
+      <div class="hero-copy">
+        <div class="intro">
+          <img src="assets/ahmet-can.webp" alt="Ahmet Can Karaoğlan" width="800" height="800" fetchpriority="high">
+          <p>Hi, I’m Ahmet Can.<br><span>Senior Data Scientist at ING Türkiye</span></p>
+        </div>
+        <h1 id="intro-title">Ahmet Can<br><em>Karaoğlan</em><span>.</span></h1>
+        <p class="hero-lede">I build AI that reads banking documents and helps investigators prioritize suspicious transactions.</p>
+        <p class="hero-research">For a PhD, I want to study how models keep track of who or what a piece of evidence belongs to.</p>
+        <div class="hero-actions">
+          <a class="button button-solid" href="#work">Selected work</a>
+          <a class="button button-line" href="#research">Research agenda</a>
+        </div>
+      </div>
+
+      <figure class="exhibit" id="binding-demo">
+        <div class="exhibit-header">
+          <div><p class="kicker">Document AI · Research demo</p><h2>Who holds which title?</h2></div>
+          <span class="synthetic">Synthetic data</span>
+        </div>
+        <div class="binding" id="binding-graph" data-layout="rows">
+          <canvas id="binding-edges" aria-hidden="true"></canvas>
+          <div class="entity-column">
+            <span class="column-label">People</span>
+            <div class="entity" id="person-deniz"><i aria-hidden="true"></i><span>Deniz A.</span></div>
+            <div class="entity" id="person-selin"><i aria-hidden="true"></i><span>Selin K.</span></div>
+            <div class="entity" id="person-arda"><i aria-hidden="true"></i><span>Arda Y.</span></div>
+          </div>
+          <div class="entity-column roles">
+            <span class="column-label">Titles</span>
+            <div class="entity" id="role-chair"><i aria-hidden="true"></i><span>Vice Chair</span></div>
+            <div class="entity" id="role-member"><i aria-hidden="true"></i><span>Board Member</span></div>
+            <div class="entity" id="role-director"><i aria-hidden="true"></i><span>Director</span></div>
+          </div>
+        </div>
+        <figcaption class="exhibit-note" id="binding-note" aria-live="polite">Deniz is Vice Chair. Selin is a Board Member. Arda is Director.</figcaption>
+        <div class="binding-actions" hidden>
+          <button type="button" id="binding-layout" aria-pressed="false">Change layout</button>
+          <button type="button" id="binding-swap" aria-pressed="false">Swap two titles</button>
+        </div>
+      </figure>
+    </section>
+
+    <section class="wrap section work" id="work" aria-labelledby="work-title">
+      <div class="section-heading">
+        <div><p class="kicker">Selected work</p><h2 id="work-title">AI in production</h2></div>
+        <p>How I build and evaluate machine learning systems for documents and financial crime.</p>
+      </div>
+      <div class="case-list">
+        <details class="case" open>
+          <summary>
+            <span class="case-name">SIGNORA<small>Signing authority in Turkish bank documents</small></span>
+            <span class="case-metric">26 → 6–10 min<small>Per document in local tests</small></span>
+          </summary>
+          <div class="case-body">
+            <p>I designed and lead development of a pipeline that identifies who can sign for a company, which combinations are allowed, and where the circular grants that authority.</p>
+            <p><strong>What I learned.</strong> A system can read the right title and attach it to the wrong signer. We can trace where a value came from because extracted fields reference words and coordinates on the page.</p>
+          </div>
+        </details>
+        <details class="case">
+          <summary>
+            <span class="case-name">FutureOps<small>Document extraction at scale</small></span>
+            <span class="case-metric">100,000+<small>Documents per month for one type</small></span>
+          </summary>
+          <div class="case-body">
+            <p>I led development of a pipeline that turns scanned compliance documents into structured records using computer vision preprocessing, OCR, and named entity recognition.</p>
+            <p><a href="https://www.ing.com.tr/F/Documents/ING_Yapay_Zeka_Destekli_Donusum_16072025.pdf">ING’s public announcement (PDF, Turkish)</a></p>
+          </div>
+        </details>
+        <details class="case">
+          <summary>
+            <span class="case-name">Graph learning for AML<small>Ranking suspicious transaction alerts</small></span>
+            <span class="case-metric">~5–6% → ~30%<small>Review hit rate in an internal comparison</small></span>
+          </summary>
+          <div class="case-body">
+            <p>I modeled transfers as a graph of about 2.65 million nodes and trained GraphSAGE with focal loss to rank investigation alerts under severe class imbalance.</p>
+            <p><strong>What I would test next.</strong> How much of that improvement holds on later transactions when investigators have a fixed review budget?</p>
+          </div>
+        </details>
+        <details class="case">
+          <summary>
+            <span class="case-name">DOCEX<small>Open-source document extraction</small></span>
+            <span class="case-metric case-metric-words">Text evidence<small>Resolved to page coordinates</small></span>
+          </summary>
+          <div class="case-body">
+            <p>I proposed DOCEX and led technical development in a two-person hackathon team. Each extracted value cites literal text from the document, then the application resolves its location on the page.</p>
+            <p><a href="https://github.com/ahmetcankaraoglan/openai_codex_hackhathon">Explore DOCEX on GitHub</a></p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section class="research section" id="research" aria-labelledby="research-title">
+      <div class="wrap research-grid">
+        <div>
+          <p class="kicker">PhD research agenda</p>
+          <h2 id="research-title">Reading the words.<br><em>Getting the relation right.</em></h2>
+          <p class="research-lede">Can a vision-language model keep a person’s title attached to them when the page layout changes? Will it update the answer when the title changes owners?</p>
+          <a class="button button-light" href="#binding-demo">Try the demonstration</a>
+        </div>
+        <div class="research-method">
+          <div><h3>Change the layout</h3><p>Move the fields while holding the person–title assignment fixed. Test on layout families held out during tuning.</p></div>
+          <div><h3>Change the assignment</h3><p>Swap two titles while keeping the same names and titles on the page. Require both answers in the pair to be correct.</p></div>
+          <div><h3>Isolate the failure</h3><p>Compare OCR with verified transcription, then test whether intervening on model representations changes its answer.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap section journey" id="journey" aria-labelledby="journey-title">
+      <div class="section-heading">
+        <div><p class="kicker">Personal journey</p><h2 id="journey-title">I started in Gaziantep.</h2></div>
+        <p>Gaziantep · Elazığ · İstanbul · Boston · İstanbul</p>
+      </div>
+      <figure class="archive">
+        <a class="archive-photo" href="assets/karaoglan-lokantasi-full.jpg" aria-label="Open the full-resolution Karaoğlan Lokantası photograph">
+          <img src="assets/karaoglan-lokantasi.webp" srcset="assets/karaoglan-lokantasi-1280.webp 1280w, assets/karaoglan-lokantasi.webp 2501w" sizes="(max-width: 800px) 92vw, (max-width: 1360px) 64vw, 850px" alt="Childhood portrait of Ahmet Can in an apron in front of Karaoğlan Lokantası 2" width="2501" height="1632" loading="lazy" decoding="async">
+        </a>
+        <figcaption class="archive-caption">
+          <p class="kicker">Karaoğlan Lokantası 2</p>
+          <h3>My father’s restaurant</h3>
+          <p>I was seven when I started washing dishes at my father’s restaurant in Gaziantep. Later I waited tables and kept working there alongside school until I left to study engineering in Elazığ.</p>
+          <blockquote>“My starting point will not determine how far I can go.”</blockquote>
+          <p class="archive-credit"><a href="assets/karaoglan-lokantasi-full.jpg">Full-resolution image</a><br>AI-assisted reconstruction based on personal photos.</p>
+        </figcaption>
+      </figure>
+
+      <div class="route">
+        <div class="route-map">
+          <figure class="route-overview"><img src="assets/journey-atlantic.webp" alt="Map showing the route from İstanbul to Boston and back" width="1600" height="880" loading="lazy" decoding="async">
+            <a class="map-pin" style="--x:23.51%;--y:46.53%" href="#stop-boston" aria-label="Boston, studying English"></a>
+            <a class="map-pin" style="--x:78.01%;--y:46.92%" href="#stop-return" aria-label="Back to İstanbul"></a>
+          </figure>
+          <figure class="route-inset"><img src="assets/journey-turkiye.webp" alt="Map showing Gaziantep, Elazığ, and İstanbul" width="840" height="459" loading="lazy" decoding="async">
+            <a class="map-pin" style="--x:71.58%;--y:80.01%" href="#stop-gaziantep" aria-label="Gaziantep, growing up"></a>
+            <a class="map-pin" style="--x:82.67%;--y:60.55%" href="#stop-elazig" aria-label="Elazığ, Fırat University"></a>
+            <a class="map-pin" style="--x:20.78%;--y:32.36%" href="#stop-istanbul" aria-label="İstanbul, first role at ING"></a>
+          </figure>
+          <p class="map-credit">Illustrative routes · <a href="https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/#august">NASA Blue Marble imagery</a></p>
+        </div>
+        <div class="route-stops">
+          <h3>Places I’ve lived</h3>
+          <details id="stop-gaziantep" name="journey-stop" open><summary>Gaziantep <span>Growing up</span></summary><p>My school years began at home in southeastern Türkiye and included long days at the restaurant.</p></details>
+          <details id="stop-elazig" name="journey-stop"><summary>Elazığ <span>2016–2020</span></summary><p>I studied mechatronics at Fırat University. For my thesis with Turkish Aerospace, I worked on detecting runway debris with LiDAR and computer vision.</p></details>
+          <details id="stop-istanbul" name="journey-stop"><summary>İstanbul <span>2021–2022</span></summary><p>I joined ING Türkiye in non-financial risk analytics, where I built models for fraud monitoring and compliance.</p></details>
+          <details id="stop-boston" name="journey-stop"><summary>Boston <span>2022–2024</span></summary><p>I moved to Boston to study English, kept mentoring in data science, and attended public AI lectures.</p></details>
+          <details id="stop-return" name="journey-stop"><summary>Back to İstanbul <span>2024–present</span></summary><p>I rejoined ING to build document AI and transaction graph models. Those projects now shape the questions I want to study in a PhD.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap section writing" id="writing" aria-labelledby="writing-title">
+      <div class="section-heading">
+        <div><p class="kicker">Writing &amp; teaching</p><h2 id="writing-title">What I share</h2></div>
+        <p>Articles in Turkish on deep learning, customer analytics, and the data science workflow.</p>
+      </div>
+      <div class="articles">
+        <a class="article" href="deep-learning.html">
+          <img src="assets/deep-learning.jpg" alt="" width="720" height="405" loading="lazy" decoding="async">
+          <div><p class="kicker">Miuul · Deep learning</p><h3>Derin Öğrenme ile Derinlere Yolculuk</h3></div>
+        </a>
+        <a class="article" href="rfm-analysis.html">
+          <img src="assets/rfm.png" alt="" width="720" height="405" loading="lazy" decoding="async">
+          <div><p class="kicker">Medium · Customer analytics</p><h3>RFM Analizi ile Müşteri Segmentasyonu</h3></div>
+        </a>
+        <a class="article" href="data-science-lifecycle.html">
+          <img src="assets/data-science.jpg" alt="" width="720" height="405" loading="lazy" decoding="async">
+          <div><p class="kicker">Medium · ML workflow</p><h3>Veri Bilimi Projesi Hayat Döngüsü</h3></div>
+        </a>
+      </div>
+      <div class="notes">
+        <div>
+          <h3>Teaching &amp; speaking</h3>
+          <ul>
+            <li><a href="https://gelecegiyazanlar.turkcell.com.tr/egitimler/derin-ogrenme">Turkcell deep learning course</a> · 3,000+ learners.</li>
+            <li>Data science bootcamp mentor · 130+ learners across six cohorts.</li>
+            <li>“Why AI Demos Work but Real-World AI Fails” · ADPList Istanbul, 2026.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Hackathons</h3>
+          <ul>
+            <li><a href="https://www.linkedin.com/posts/ahmetcankaraoglan_ing-hackathon-genai-activity-7427982158075596802-FLk6">Token Ninjas</a> · ING Global AI Hackathon Türkiye champions and global finalists, 2026.</li>
+            <li>LionMind · People’s Choice at the ING Türkiye GenAI Hackathon, 2025.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Outside work</h3>
+          <p>I cook the food I grew up with, look for trips that take me somewhere remote, and skydive when I can. I ran the 15.5 km Istanbul Marathon race and I’m training toward an IRONMAN.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="contact" id="contact">
+      <div class="wrap contact-inner">
+        <div><p class="kicker">Contact</p><h2>Let’s talk.</h2><p>I’m applying to PhD programs and open to applied AI roles and research collaborations.</p></div>
+        <div class="contact-links">
+          <a href="mailto:krglnahmetcan@gmail.com">Email</a>
+          <a href="https://www.linkedin.com/in/ahmetcankaraoglan/">LinkedIn</a>
+          <a href="https://github.com/ahmetcankaraoglan">GitHub</a>
+          <a href="https://medium.com/@krglnahmetcan/">Medium</a>
+          <a href="https://www.kaggle.com/ahmetcankaraolan">Kaggle</a>
+        </div>
+        <div class="contact-bottom"><a class="brand" href="#top" aria-label="Back to top">AC<span>K</span></a><span>Ahmet Can Karaoğlan · İstanbul, Türkiye</span></div>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>
