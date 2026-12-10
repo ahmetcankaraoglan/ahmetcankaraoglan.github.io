@@ -1,0 +1,168 @@
+function updateLocation() {
+  const target = document.getElementById(window.location.hash.slice(1));
+  if (target?.matches('details')) target.open = true;
+
+}
+window.addEventListener('hashchange', updateLocation);
+updateLocation();
+
+const photoLink = document.querySelector('.photo-view');
+const photoDialog = document.getElementById('origin-photo-dialog');
+if (photoLink && typeof photoDialog?.showModal === 'function') {
+  const displayedPhoto = photoLink.querySelector('img');
+  const enlargedPhoto = photoDialog.querySelector('img');
+  photoLink.setAttribute('aria-haspopup', 'dialog');
+  photoLink.setAttribute('aria-controls', photoDialog.id);
+  photoLink.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    event.preventDefault();
+    enlargedPhoto.src = displayedPhoto.currentSrc || displayedPhoto.src;
+    enlargedPhoto.alt = displayedPhoto.alt;
+    photoDialog.showModal();
+  });
+}
+
+const localTime = document.querySelector('.local-time');
+if (localTime) {
+  const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' });
+  const tick = () => { localTime.textContent = fmt.format(new Date()); };
+  tick();
+  localTime.closest('.footer-time').hidden = false;
+  setInterval(tick, 30000);
+}
+
+document.querySelectorAll('.route-pin').forEach(link => {
+  const sync = () => link.hash === window.location.hash ? link.setAttribute('aria-current', 'location') : link.removeAttribute('aria-current');
+  window.addEventListener('hashchange', sync); sync();
+});
+
+const flight = document.querySelector('.flight');
+if (flight) {
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const FLAP = 'ABCDEFGHIJKLMNOPRSTUVYZ0123456789';
+  const NS = 'http://www.w3.org/2000/svg';
+  const rows = [...flight.querySelectorAll('.fb-row')];
+  const cells = [];
+  rows.forEach((row, r) => {
+    let k = 0;
+    row.querySelectorAll('.fb-g').forEach(g => {
+      const w = Number(g.style.getPropertyValue('--w'));
+      const text = g.textContent.trim().padEnd(w, ' ');
+      g.textContent = '';
+      g.setAttribute('aria-hidden', 'true');
+      [...text].forEach(ch => {
+        const cell = document.createElement('span');
+        cell.className = 'fb-cell';
+        cell.textContent = ch;
+        g.append(cell);
+        cells.push({ cell, ch, settle: 250 + r * 220 + (k++) * 28, seed: k * 13 + r * 31 });
+      });
+    });
+  });
+
+  const S = 374 / 760;
+  const q2c = (p0, q, p1) => [p0, [p0[0] + 2 / 3 * (q[0] - p0[0]), p0[1] + 2 / 3 * (q[1] - p0[1])], [p1[0] + 2 / 3 * (q[0] - p1[0]), p1[1] + 2 / 3 * (q[1] - p1[1])], p1];
+  const legs = [
+    { ox: 0, c: q2c([455.3, 258.9], [449, 236], [513.8, 208.6]) },
+    { ox: 0, c: q2c([513.8, 208.6], [343, 173], [189.3, 134.1]) },
+    { ox: 384, c: [[664.9, 286.9], [490, 78], [227, 72], [136.9, 277.9]] },
+    { ox: 384, c: [[136.9, 277.9], [278, 153], [487, 134], [664.9, 286.9]], dashed: true }
+  ].map(l => ({ ...l, c: l.c.map(([x, y]) => [l.ox + x * S, 8 + y * S]) }));
+  const bez = (c, t) => { const u = 1 - t; return [0, 1].map(k => u * u * u * c[0][k] + 3 * u * u * t * c[1][k] + 3 * u * t * t * c[2][k] + t * t * t * c[3][k]); };
+  const dPath = (c, upto) => { let d = ''; for (let k = 0; k <= 50 * upto; k++) { const [x, y] = bez(c, k / 50); d += (k ? ' L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); } return d; };
+  const el = (tag, attrs) => { const n = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v)); return n; };
+
+  const svg = flight.querySelector('.fb-lines');
+  const routes = legs.map(l => {
+    svg.append(el('path', { d: dPath(l.c, 1), fill: 'none', stroke: '#cdd5d0', 'stroke-width': 1.2, 'stroke-dasharray': '2 4' }));
+    const p = el('path', { d: '', fill: 'none', stroke: l.dashed ? '#345f70' : '#a54b33', 'stroke-width': 1.8, 'stroke-linecap': 'round' });
+    if (l.dashed) p.setAttribute('stroke-dasharray', '4 6');
+    svg.append(p);
+    return p;
+  });
+  [[legs[0].c[0], 'GZT', -34, 14], [legs[0].c[3], 'EZS', 8, -6], [legs[1].c[3], 'IST', 8, -6], [legs[2].c[3], 'BOS', 8, -6], [legs[2].c[0], 'IST', -30, -6]].forEach(([at, code, dx, dy]) => {
+    svg.append(el('circle', { cx: at[0], cy: at[1], r: 3.6, fill: '#fff', stroke: '#97442d', 'stroke-width': 1.6 }));
+    const t = el('text', { x: at[0] + dx, y: at[1] + dy, 'font-size': 11, 'font-weight': 700, 'font-family': 'ui-monospace, Menlo, monospace', fill: '#151b23', stroke: '#f7f8f6', 'stroke-width': 3, 'paint-order': 'stroke' });
+    t.textContent = code;
+    svg.append(t);
+  });
+  const halo = el('circle', { r: 10, fill: '#97442d', opacity: 0 });
+  const plane = el('path', { d: 'M7 0 L-5 -5 L-2 0 L-5 5 Z', fill: '#97442d', opacity: 0 });
+  svg.append(halo, plane);
+
+  let raf, next, chain = false;
+  const ease = p => p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+  const show = (active, e) => {
+    rows.forEach((row, i) => row.classList.toggle('is-active', i === active));
+    legs.forEach((l, i) => {
+      const upto = i < active ? 1 : i === active ? e : 0;
+      routes[i].setAttribute('d', upto ? dPath(l.c, upto) : '');
+      routes[i].setAttribute('opacity', i === active ? 1 : .55);
+      routes[i].setAttribute('stroke-width', i === active ? 2.4 : 1.8);
+    });
+    if (active < 0) { halo.setAttribute('opacity', 0); plane.setAttribute('opacity', 0); return; }
+    const c = legs[active].c, [x, y] = bez(c, e), [x2, y2] = bez(c, Math.min(1, e + .01));
+    halo.setAttribute('cx', x); halo.setAttribute('cy', y); halo.setAttribute('opacity', .14);
+    plane.setAttribute('transform', 'translate(' + x + ' ' + y + ') rotate(' + (Math.atan2(y2 - y, x2 - x) * 180 / Math.PI) + ')');
+    plane.setAttribute('opacity', 1);
+  };
+  const fly = (i, keepGoing) => {
+    cancelAnimationFrame(raf); clearTimeout(next);
+    chain = keepGoing;
+    const start = performance.now(), dur = reduced ? 1 : 1500;
+    const step = now => {
+      const p = Math.min(1, (now - start) / dur);
+      show(i, ease(p));
+      if (p < 1) raf = requestAnimationFrame(step);
+      else if (chain && i < legs.length - 1) next = setTimeout(() => fly(i + 1, true), 1100);
+    };
+    raf = requestAnimationFrame(step);
+  };
+  const flip = () => {
+    const start = performance.now(), end = Math.max(...cells.map(c => c.settle)) + 60;
+    const tick = () => {
+      const t = performance.now() - start;
+      cells.forEach(c => { c.cell.textContent = t >= c.settle ? c.ch : FLAP[(Math.floor(t / 60) * 7 + c.seed) % FLAP.length]; });
+      if (t < end) setTimeout(tick, 55); else fly(0, true);
+    };
+    tick();
+  };
+  rows.forEach((row, i) => row.addEventListener('click', () => fly(i, false)));
+  if (reduced) { show(legs.length - 1, 1); }
+  else {
+    show(-1, 0);
+    const io = new IntersectionObserver(entries => {
+      if (entries.some(e => e.isIntersecting)) { io.disconnect(); flip(); }
+    }, { threshold: .35 });
+    io.observe(flight);
+  }
+}
+
+const bindingDemo = document.querySelector('.binding-demo');
+if (bindingDemo) {
+  const views = [
+    { titleFirst: false, chair: 'Deniz', note: 'Deniz is board chair and Selin is a board member.' },
+    { titleFirst: true, chair: 'Deniz', note: 'The title column moves first. Same assignment, so the answer must not change.' },
+    { titleFirst: false, chair: 'Selin', note: 'Same names and titles on the page, but they change owners. The answer must change.' }
+  ];
+  const buttons = [...bindingDemo.querySelectorAll('[data-view]')];
+  const rowsEls = [...bindingDemo.querySelectorAll('tr')];
+  const render = i => {
+    const v = views[i];
+    buttons.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+    rowsEls.forEach(tr => {
+      const cells = [...tr.children];
+      const name = cells.find(c => c.dataset.col === 'name'), title = cells.find(c => c.dataset.col === 'title');
+      if (v.titleFirst) tr.prepend(title); else tr.prepend(name);
+      if (tr.dataset.person) {
+        const chair = tr.dataset.person === v.chair;
+        title.textContent = chair ? 'Board Chair' : 'Board Member';
+        tr.classList.toggle('is-chair', chair);
+      }
+    });
+    bindingDemo.querySelector('.binding-result').textContent = v.chair === 'Deniz' ? 'Deniz A.' : 'Selin K.';
+    bindingDemo.querySelector('.binding-note').textContent = v.note;
+  };
+  buttons.forEach((b, i) => b.addEventListener('click', () => render(i)));
+  render(0);
+}

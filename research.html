@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Research interests in document understanding, model evaluation, and graph learning.">
+  <title>Research | Ahmet Can Karaoğlan</title>
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:site_name" content="Ahmet Can Karaoğlan">
+  <meta property="og:title" content="Research | Ahmet Can Karaoğlan">
+  <meta property="og:description" content="Research interests in document understanding, model evaluation, and graph learning.">
+  <meta property="og:url" content="https://ahmetcankaraoglan.github.io/research.html">
+  <meta property="og:image" content="https://ahmetcankaraoglan.github.io/assets/social.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ahmet Can Karaoğlan, Senior Data Scientist at ING">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://ahmetcankaraoglan.github.io/research.html">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/site.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead shell" id="top">
+    <a class="site-brand" href="index.html" aria-label="Ahmet Can Karaoğlan, home"><span class="brand-mark" aria-hidden="true">ACK</span></a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="research.html" aria-current="page">Research</a>
+      <a href="work.html">Work</a>
+      <a href="hackathons.html">Hackathons</a>
+      <a href="writing.html">Writing</a>
+      <a href="about.html">About</a>
+      <a class="cv-link" href="assets/Ahmet-Can-Karaoglan-CV.pdf" download>CV <span class="visually-hidden">(PDF)</span></a>
+    </nav>
+  </header>
+  <div class="shell">
+    <main id="main" tabindex="-1">
+    <div class="page-heading"><h1 id="research-heading">Questions I want to study</h1><p class="page-lede">I’m applying to PhD programs and open to research collaborations. This is the question I want to work on, and how I would start testing it.</p></div>
+    <section class="section primary-section" id="research" aria-labelledby="research-heading">
+      
+      <div class="section-body reading">
+        <h3>How do models learn relationships?</h3>
+        <p>I want to understand when a model uses the relationships in its input. In a transaction graph, which connections add information beyond an account’s own history? In a document, can a model keep a fact attached to the right person when the layout changes?</p>
+        <p>For a first study, I’d test vision-language models on pairs of forms with layouts held out from tuning. One test moves the fields while preserving the assignment. Another keeps the same names and values on the page but changes who they belong to. I’d score both answers in each pair and use verified transcriptions to see how much of the error comes from reading the text.</p>
+        <p>Where linking errors persist, I’d test whether changing the model’s internal representation of a relationship changes its answer in the expected direction.</p>
+        <figure class="binding-demo" id="binding-example" aria-labelledby="binding-demo-title">
+          <figcaption id="binding-demo-title" class="binding-title">Try the test pair</figcaption>
+          <div class="binding-tabs" role="group" aria-label="Test condition">
+            <button type="button" data-view="0" aria-pressed="true">Original</button>
+            <button type="button" data-view="1" aria-pressed="false">Move the fields</button>
+            <button type="button" data-view="2" aria-pressed="false">Swap the titles</button>
+          </div>
+          <div class="binding-grid">
+            <div class="binding-form" aria-live="polite">
+              <span class="binding-label">Signature circular · synthetic</span>
+              <table><thead><tr><th data-col="name">Name</th><th data-col="title">Title</th></tr></thead>
+                <tbody><tr data-person="Deniz"><td data-col="name">Deniz A.</td><td data-col="title">Board Chair</td></tr><tr data-person="Selin"><td data-col="name">Selin K.</td><td data-col="title">Board Member</td></tr></tbody></table>
+            </div>
+            <div class="binding-answer">
+              <span class="binding-label">Question</span>
+              <strong>Who is board chair?</strong>
+              <span class="binding-label">Correct answer</span>
+              <span class="binding-result">Deniz A.</span>
+              <p class="binding-note">Deniz is board chair and Selin is a board member.</p>
+            </div>
+          </div>
+        </figure>
+        <p class="small-link"><a href="work.html#graphsage">GraphSAGE case study</a> · <a href="work.html#signora-error-analysis">SIGNORA error analysis</a></p>
+      </div>
+    </section>
+    <section class="section" id="preliminary" aria-labelledby="prelim-heading">
+      <h2 class="section-label" id="prelim-heading">First signal</h2>
+      <div class="section-body reading">
+        <h3>The models read the rule but lost its owner</h3>
+        <p class="meta">Gemma 4 31B, Gemma 4 26B, Qwen3.8 27B · 9 signature circulars · Nov 2026</p>
+        <p>While comparing Gemma 4 31B, Gemma 4 26B, and Qwen3.8 27B for <a href="work.html#signora-model-comparison">SIGNORA</a>, one field stood out. All three read the authority rules almost perfectly: the signing combination, the transaction type, and the limits. But in all nine documents, none of them recorded which named person a rule applied to.</p>
+        <p>Reading errors looked different. When a name was misread, all three models misread it the same way, which points to the OCR text rather than the model. That is the split the study is built around: errors in reading the page, and errors in linking what was read to the right person.</p>
+        <p class="small-link">This was not a controlled experiment. The next step is the synthetic test pairs above, run on the same models.</p>
+      </div>
+    </section>
+    <section class="section" id="related" aria-labelledby="related-heading">
+      <h2 class="section-label" id="related-heading">Related work</h2>
+      <div class="section-body reading">
+        <p>Layout-aware document models such as LayoutLM and LayoutLMv3 combine text with its position on the page, and OCR-free models such as Donut and Pix2Struct read the page image directly. Benchmarks like DocVQA test whether a model can answer questions about a document, but usually not whether it keeps a value attached to the right entity when the layout or the assignment changes.</p>
+        <p>Work on binding in language models asks how a model represents which attribute belongs to which entity, and uses interventions on internal activations to test it. Recent studies report that vision-language models struggle with binding in images. My question sits between these: binding in documents, where layout carries the relationship.</p>
+        <ul class="ref-list">
+          <li>Xu et al. LayoutLM: Pre-training of Text and Layout for Document Image Understanding. KDD 2020.</li>
+          <li>Huang et al. LayoutLMv3: Pre-training for Document AI with Unified Text and Image Masking. ACM MM 2022.</li>
+          <li>Mathew, Karatzas, Jawahar. DocVQA: A Dataset for VQA on Document Images. WACV 2021.</li>
+          <li>Kim et al. OCR-free Document Understanding Transformer (Donut). ECCV 2022.</li>
+          <li>Lee et al. Pix2Struct: Screenshot Parsing as Pretraining for Visual Language Understanding. ICML 2023.</li>
+          <li>Feng and Steinhardt. How Do Language Models Bind Entities in Context? ICLR 2024.</li>
+          <li>Campbell et al. Understanding the Limits of Vision Language Models Through the Lens of the Binding Problem. NeurIPS 2024.</li>
+        </ul>
+      </div>
+    </section>
+    <section class="section" id="ocr-benchmark" aria-labelledby="ocr-heading">
+      <h2 class="section-label" id="ocr-heading">Groundwork</h2>
+      <div class="section-body reading">
+        <h3>How much of the error comes from reading the text?</h3>
+        <p class="meta">OCR benchmark · Turkish bank documents · ING internal R&amp;D</p>
+        <p>Before testing whether a model links facts correctly, I needed to know how well it reads them. I built an evaluation set from bank documents with tables, handwritten notes, formulas, and embedded images, and compared PaddleOCR, EasyOCR, dots.ocr, YOLO-based OCR, and IBM’s Granite-Docling models, including Granite-Docling v2.</p>
+        <p>I compared them on accuracy, latency, and text fidelity. The results decided which model went into production for the bank-wide OCR pipeline. This is the same separation the research question needs: reading errors on one side, linking errors on the other.</p>
+      </div>
+    </section>
+    </main>
+    <footer class="site-footer" id="contact">
+    <p class="footer-copy">Ahmet Can Karaoğlan © 2026<span class="footer-time" hidden> · İstanbul <time class="local-time"></time></span></p>
+    <nav class="footer-links" aria-label="Elsewhere">
+      <a href="mailto:krglnahmetcan@gmail.com">Email</a>
+      <a href="https://www.linkedin.com/in/ahmetcankaraoglan/">LinkedIn</a>
+      <a href="https://github.com/ahmetcankaraoglan">GitHub</a>
+      <a href="https://www.kaggle.com/ahmetcankaraolan">Kaggle</a>
+      <a href="https://medium.com/@krglnahmetcan">Medium</a>
+      <a href="#top">Back to top</a>
+    </nav>
+  </footer>
+  </div>
+</body>
+</html>
