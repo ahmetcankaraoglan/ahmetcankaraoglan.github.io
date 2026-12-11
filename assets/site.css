@@ -507,7 +507,11 @@ a:hover { text-decoration-thickness: 2px; }
 
 /* Main navigation */
 .site-brand { gap: .55rem; letter-spacing: normal; }
-.brand-mark { font-size: 1.15rem; font-weight: 755; letter-spacing: -.065em; }
+/* ACK set on three flaps, like the journey board */
+.brand-mark { display: inline-flex; gap: 2px; font: 700 17px/28px ui-monospace, Menlo, monospace; letter-spacing: 0; color: #f3f1e8; }
+.brand-mark i { position: relative; width: 20px; height: 28px; font-style: normal; text-align: center; background: #1f2327; border-radius: 3px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.brand-mark i::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: #0c0d0f; }
+@media (forced-colors: active) { .brand-mark i { border: 1px solid CanvasText; } }
 .brand-name { font-size: .86rem; font-weight: 595; white-space: nowrap; }
 .site-nav { column-gap: clamp(.8rem, 2.1vw, 1.3rem); }
 .site-nav a[aria-current] { color: var(--link); font-weight: 675; }
