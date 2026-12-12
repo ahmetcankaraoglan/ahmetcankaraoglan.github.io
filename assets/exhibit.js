@@ -24,24 +24,19 @@
     ctx.stroke();
   }
 
-  // The clipping path follows the silhouette in the original 800px portrait.
-  const outline = 'M19 800 Q34 614 116 598 Q184 563 245 544 L307 502 L310 443 Q286 420 283 385 Q266 379 266 347 L261 296 C248 262 245 223 255 210 Q229 171 279 154 Q295 133 313 132 C311 103 343 81 377 94 Q429 74 447 113 Q481 96 490 142 Q542 147 529 203 Q554 214 532 280 L530 350 Q531 377 515 378 Q513 423 498 437 L503 498 L532 500 Q593 537 725 591 Q783 622 800 800Z';
-
-  function screenPrint(img, mobile) {
-    const c = layer(800, 800).getContext('2d', {willReadFrequently: true});
-    c.clip(new Path2D(outline));
-    c.drawImage(img, 0, 0, 800, 800);
-    const pixels = c.getImageData(0, 0, 800, 800).data;
+  function screenPrint(rows) {
     const dice = random(4037);
-    const step = mobile ? 2.88 : 2.35;
+    const step = 2.5;
     const marks = [], dust = [];
-    for (let j = 0; j < 705; j += step) {
-      for (let i = 0; i < 800; i += step) {
-        const px = i + (j * .24 % step) + (dice() - .5) * .85;
-        const py = j + 80 + (dice() - .5) * .82;
-        const p = (Math.floor(py) * 800 + Math.floor(px)) * 4;
-        if (!pixels[p + 3]) continue;
-        const value = .29 * pixels[p] + .63 * pixels[p + 1] + .08 * pixels[p + 2];
+    for (let row = 0; row < rows.length; row++) {
+      const [start, data] = rows[row];
+      if (!data) continue;
+      const samples = atob(data);
+      for (let col = 0; col < samples.length; col++) {
+        const value = samples.charCodeAt(col);
+        if (value === 255) continue;
+        const py = row * step + 80 + (dice() - .5) * .82;
+        const px = (start + col) * step + (py * .24 % step) + (dice() - .5) * .85;
         const density = range((190 - value) / 162);
         const x = 420 + 1.135 * (px - 393);
         const y = (py - 68) * 1.125 + 16;
@@ -70,8 +65,8 @@
     return {marks, dust};
   }
 
-  function makePortrait(img, mobile) {
-    const {marks, dust} = screenPrint(img, mobile);
+  function makePortrait(rows) {
+    const {marks, dust} = screenPrint(rows);
     const plate = layer(1680, 1536);
     const print = plate.getContext('2d');
     print.scale(2, 2);
@@ -431,7 +426,7 @@
     if(!frame && visible && !document.hidden)frame=requestAnimationFrame(draw);
   }
   function turn(step) {
-    if(!paused && !reduce.matches && artwork[selected]) {
+    if(step && !paused && !reduce.matches && artwork[selected]) {
       const old=layer(canvas.width,canvas.height);
       old.getContext('2d').drawImage(canvas,0,0);
       shutter={image:old,start:performance.now(),dir:step};
@@ -455,24 +450,14 @@
     root.closest('main').classList.toggle('paused',value);
     schedule();
   }
-  function mount() {
-    try {
-      if(ctx && img.naturalWidth) artwork[0]=makePortrait(img,innerWidth<680);
-    } catch {
-      // Preserve the original image when the browser restricts reading local pixels.
-    }
-    root.querySelector('.control').hidden=false;
-    if(artwork[0]) { canvas.hidden=false; img.hidden=true; }
-    setPaused(paused);
-    turn(0);
-    controls(root,turn);
-    swipe(root.querySelector('.stage'),turn);
+  if (ctx && typeof portraitRows !== 'undefined') {
+    artwork[0] = makePortrait(portraitRows);
   }
-  if(img.complete)mount();
-  else {
-    img.addEventListener('load',mount,{once:true});
-    img.addEventListener('error',mount,{once:true});
-  }
+  root.querySelector('.control').hidden = false;
+  setPaused(paused);
+  turn(0);
+  controls(root, turn);
+  swipe(root.querySelector('.stage'), turn);
   motion.addEventListener('click',()=>setPaused(!paused));
   reduce.addEventListener('change',e=>setPaused(e.matches));
   canvas.addEventListener('pointermove',e=>{
