@@ -24,25 +24,41 @@
   display: block;
   margin: 0 auto .85rem;
 }
+.home-projects h3 { text-wrap: balance; }
 .home-projects h3 a::after { position: absolute; content: ""; inset: 0; }
 .home-projects article:hover h3 a { text-decoration-thickness: 2px; }
-@media (min-width: 50rem) {
-  .home-projects { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+@media (min-width: 53rem) {
+  .home-projects { grid-template-columns: 1fr 1.075fr 1fr; gap: 0; }
   .home-projects article { padding-inline: 1.16rem; }
+  .home-projects h3 { max-width: 13.5em; }
+  @supports (grid-template-rows: subgrid) {
+    .home-projects article:has(canvas:not([hidden])) {
+      display: grid;
+      grid-row: span 4;
+      grid-template-rows: subgrid;
+      align-items: start;
+    }
+  }
   .home-projects article + article { padding-inline-start: 1.16rem; }
   .home-projects article:first-child { padding-inline-start: 0; }
   .home-projects article:last-child { padding-inline-end: 0; }
   .home-projects canvas { height: 11.25rem; object-fit: contain; }
 }
-@media (min-width: 521px) and (max-width: 49.999rem) {
+@media (520px < width < 53rem) {
   .home-projects { grid-template-columns: minmax(0, 1fr); }
-  .home-projects article { display: flow-root; }
+  .home-projects article:has(canvas:not([hidden])) {
+    display: grid;
+    grid-template-columns: 35% minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    column-gap: 1.4rem;
+    align-content: center;
+  }
   .home-projects article + article {
     border-inline-start: 0;
     border-top: 1px solid var(--rule);
     padding: 1.1rem 0 0;
   }
-  .home-projects canvas { float: left; width: 35%; margin: 0 1.4rem 0 0; }
+  .home-projects canvas { grid-area: 1/1/4/2; align-self: center; margin: 0; }
 }
 .home-story {
   display: grid;
@@ -97,6 +113,7 @@
   font-size: min(.74rem, 4.4cqi);
   line-height: 1.35;
 }
+.story-prints [aria-hidden="true"] figcaption { visibility: hidden; }
 .story-prints strong { color: var(--ink); font-weight: 600; }
 .story-prints [data-depth="0"] { z-index: 3; transform: rotate(-3deg); }
 .story-prints [data-depth="1"] { z-index: 2; transform: translate(2%, 0) rotate(6deg); }
