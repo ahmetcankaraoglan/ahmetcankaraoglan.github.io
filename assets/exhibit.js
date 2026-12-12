@@ -35,8 +35,8 @@
       for (let col = 0; col < samples.length; col++) {
         const value = samples.charCodeAt(col);
         if (value === 255) continue;
-        const py = row * step + 80 + (dice() - .5) * .82;
-        const px = (start + col) * step + (py * .24 % step) + (dice() - .5) * .85;
+        const py = row * step + 80 + (dice() - .5) * 1.56;
+        const px = (start + col) * step + (py * .24 % step) + (dice() - .5) * 1.56;
         const density = range((190 - value) / 162);
         const x = 420 + 1.135 * (px - 393);
         const y = (py - 68) * 1.125 + 16;
@@ -76,7 +76,21 @@
       for (let j = i; j < i + 900 && j < marks.length; j++) dot(print, ...marks[j]);
       print.fill();
     }
+    // Cache a filtered print at the actual device resolution to avoid moiré.
+    let filtered;
     return (ctx, t, pointer) => {
+      if (!filtered || filtered.width !== ctx.canvas.width || filtered.height !== ctx.canvas.height) {
+        filtered = layer(ctx.canvas.width, ctx.canvas.height);
+        const resize = filtered.getContext('2d');
+        let sample = plate;
+        while (sample.width > 2 * filtered.width) {
+          const next = layer(sample.width / 2, sample.height / 2);
+          next.getContext('2d').drawImage(sample, 0, 0, next.width, next.height);
+          sample = next;
+        }
+        resize.imageSmoothingQuality = 'high';
+        resize.drawImage(sample, 0, 0, filtered.width, filtered.height);
+      }
       const {x, y, hover} = pointer;
       const tilt = -.39 + .023 * Math.sin(t * .55) + (y - 380) * hover * .00024;
       const orbit = a => [415 + 389 * Math.cos(a) * Math.cos(tilt) - 114 * Math.sin(a) * Math.sin(tilt),
@@ -114,7 +128,7 @@
         dot(ctx,x,y,reach);
         ctx.clip('evenodd');
       }
-      ctx.drawImage(plate, 0, 0, 840, 768);
+      ctx.drawImage(filtered, 0, 0, 840, 768);
       ctx.restore();
       if (reach > 1) {
         ctx.beginPath();
@@ -450,6 +464,20 @@
     root.closest('main').classList.toggle('paused',value);
     schedule();
   }
+  const stage = root.querySelector('.stage');
+  function sizeArt() {
+    const scale = Math.min(stage.clientWidth / 840, stage.clientHeight / 768);
+    const density = Math.min(2, scale * (window.devicePixelRatio || 1));
+    const width = Math.round(840 * density), height = Math.round(768 * density);
+    if (!width || !height || (canvas.width === width && canvas.height === height)) return;
+    shutter = null;
+    canvas.width = width;
+    canvas.height = height;
+    schedule();
+  }
+  sizeArt();
+  if ('ResizeObserver' in window) new ResizeObserver(sizeArt).observe(stage);
+  else window.addEventListener('resize', sizeArt);
   if (ctx && typeof portraitRows !== 'undefined') {
     artwork[0] = makePortrait(portraitRows);
   }
@@ -457,7 +485,7 @@
   setPaused(paused);
   turn(0);
   controls(root, turn);
-  swipe(root.querySelector('.stage'), turn);
+  swipe(stage, turn);
   motion.addEventListener('click',()=>setPaused(!paused));
   reduce.addEventListener('change',e=>setPaused(e.matches));
   canvas.addEventListener('pointermove',e=>{
