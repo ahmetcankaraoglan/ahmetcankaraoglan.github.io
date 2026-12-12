@@ -20,7 +20,9 @@
   <link rel="canonical" href="https://ahmetcankaraoglan.github.io/">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="assets/selected.css">
   <script src="assets/site.js" defer></script>
+  <script src="assets/selected.js" defer></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Ahmet Can Karaoğlan","url":"https://ahmetcankaraoglan.github.io/","image":"https://ahmetcankaraoglan.github.io/assets/portrait.webp","jobTitle":"Senior Data Scientist","worksFor":{"@type":"Organization","name":"ING Türkiye"},"alumniOf":{"@type":"CollegeOrUniversity","name":"Fırat University"},"address":{"@type":"PostalAddress","addressLocality":"İstanbul","addressCountry":"TR"},"knowsAbout":["Graph neural networks","Document understanding","Vision-language models","Machine learning"],"sameAs":["https://www.linkedin.com/in/ahmetcankaraoglan/","https://github.com/ahmetcankaraoglan","https://www.kaggle.com/ahmetcankaraolan","https://medium.com/@krglnahmetcan"]}</script>
 </head>
 <body>
@@ -76,22 +78,79 @@
         </ul>
       </div>
     </section>
-    <section class="home-featured" aria-labelledby="featured-heading">
+    <section id="selected-work" class="home-featured" aria-labelledby="featured-heading">
       <div class="home-section-heading">
         <h2 id="featured-heading">Selected work</h2>
+        <button class="work-motion" type="button" aria-label="Pause project animations" title="Pause project animations" hidden>
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true">
+            <path d="M5 3h3v14H5zm7 0h3v14h-3z"/>
+            <path d="M5 3v14l12-7z"/>
+          </svg>
+        </button>
         <a href="work.html">All projects</a>
       </div>
       <div class="home-projects">
         <article>
+          <canvas data-drawing="signora" width="600" height="440" aria-hidden="true" hidden></canvas>
           <p class="meta">SIGNORA · Document intelligence</p>
           <h3><a href="work.html#signora">Who can sign for a company?</a></h3>
           <p>I build tools that find signing rules in scanned documents and show reviewers where each answer came from.</p>
         </article>
         <article>
+          <canvas data-drawing="graphsage" width="600" height="440" aria-hidden="true" hidden></canvas>
           <p class="meta">GraphSAGE · Financial crime</p>
           <h3><a href="work.html#graphsage">Which alerts should investigators review first?</a></h3>
           <p>I trained a model on a graph of 2.65 million nodes to help investigators prioritize suspicious transactions.</p>
         </article>
+        <article>
+          <canvas data-drawing="futureops" width="600" height="440" aria-hidden="true" hidden></canvas>
+          <p class="meta">FutureOps · Production ML</p>
+          <h3><a href="work.html#futureops">Reading bank documents at scale</a></h3>
+          <p>I co-built a system that turns scans into structured records. One workflow processes over 100,000 documents a month.</p>
+        </article>
+      </div>
+    </section>
+    <section class="home-story" aria-labelledby="story-heading">
+      <div>
+        <div class="home-section-heading">
+          <h2 id="story-heading">From my father’s restaurant</h2>
+        </div>
+        <p>I was seven when I started washing dishes in my father’s restaurant in Gaziantep. I went on to study engineering in Elazığ, join ING in İstanbul and move to Boston to learn English.</p>
+        <p>Today I’m back in İstanbul. I still cook Gaziantep kebab for my colleagues.</p>
+        <a class="story-link" href="about.html#background-heading">Read my story <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="story-album" role="group" aria-label="Photos from my journey" aria-roledescription="carousel">
+        <div class="story-prints" aria-live="polite" aria-atomic="true">
+          <figure data-depth="0">
+            <img src="assets/gaziantep-800.webp" width="800" height="522" draggable="false" loading="lazy" alt="Reconstruction of me as a boy outside Karaoğlan Lokantası 2">
+            <figcaption><strong>Gaziantep</strong> My first job</figcaption>
+          </figure>
+          <figure data-depth="1" aria-hidden="true">
+            <img src="assets/boston-harvard-800.webp" width="800" height="1000" draggable="false" loading="lazy" alt="With David Malan after a CS50 lecture at Harvard">
+            <figcaption><strong>Cambridge, MA</strong> After CS50</figcaption>
+          </figure>
+          <figure data-depth="2" aria-hidden="true">
+            <img src="assets/next24-wall-800.webp" width="800" height="1000" draggable="false" loading="lazy" alt="At Google Cloud Next in Las Vegas">
+            <figcaption><strong>Las Vegas</strong> Google Cloud Next ’24</figcaption>
+          </figure>
+          <figure data-depth="3" aria-hidden="true">
+            <img src="assets/token-ninjas-winner-800.webp" width="800" height="450" draggable="false" loading="lazy" alt="Our team at the ING Global AI Hackathon">
+            <figcaption><strong>Türkiye</strong> ING Global AI Hackathon</figcaption>
+          </figure>
+          <figure data-depth="4" aria-hidden="true">
+            <img src="assets/adplist-talk-800.webp" width="800" height="450" draggable="false" loading="lazy" alt="Speaking about AI in production at ADPList Istanbul">
+            <figcaption><strong>İstanbul</strong> ADPList talk</figcaption>
+          </figure>
+        </div>
+        <div class="story-controls" hidden>
+          <button type="button" aria-label="Previous photo" data-step="-1">
+            <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+          </button>
+          <span aria-hidden="true">01 / 05</span>
+          <button type="button" aria-label="Next photo" data-step="1">
+            <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+          </button>
+        </div>
       </div>
     </section>
     <section class="home-notes" aria-labelledby="home-notes-heading">
