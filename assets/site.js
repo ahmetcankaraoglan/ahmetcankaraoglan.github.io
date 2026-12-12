@@ -56,13 +56,56 @@ if (photoLink && typeof photoDialog?.showModal === 'function') {
   });
 }
 
-const localTime = document.querySelector('.local-time');
-if (localTime) {
-  const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' });
-  const tick = () => { localTime.textContent = fmt.format(new Date()); };
+const clock = document.querySelector('.clock');
+if (clock) {
+  const local = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit', second: '2-digit'
+  });
+  const tick = () => { clock.textContent = local.format(new Date()); };
   tick();
-  localTime.closest('.footer-time').hidden = false;
-  setInterval(tick, 30000);
+  clock.hidden = false;
+  setInterval(tick, 1000);
+}
+
+const contact = document.querySelector('.contact-sheet');
+if (contact?.showModal) {
+  const link = contact.querySelector('a[href^="mailto:"]');
+  const status = contact.querySelector('.copy-message');
+  document.querySelectorAll('[data-contact]').forEach(trigger => {
+    trigger.setAttribute('aria-haspopup', 'dialog');
+    trigger.addEventListener('click', e => {
+      if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+      e.preventDefault();
+      status.textContent = '';
+      contact.showModal();
+    });
+  });
+  contact.addEventListener('click', e => {
+    if (e.target !== contact) return;
+    const r = contact.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) contact.close();
+  });
+  contact.querySelector('.copy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(link.textContent.trim());
+      status.textContent = 'Email address copied.';
+    } catch {
+      window.getSelection().selectAllChildren(link);
+      status.textContent = 'Email selected. Use your device’s Copy command.';
+    }
+  });
+}
+
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+if ('IntersectionObserver' in window && !calm.matches) {
+  const reveal = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      reveal.unobserve(entry.target);
+      if (entry.boundingClientRect.top > 0) entry.target.classList.add('revealed');
+    }
+  }, { threshold: .08 });
+  document.querySelectorAll('.section-head,.about-copy,.album-book,.press li,.inside .project,.activity-list > li').forEach(el=>reveal.observe(el));
 }
 
 const flight = document.querySelector('.flight');
