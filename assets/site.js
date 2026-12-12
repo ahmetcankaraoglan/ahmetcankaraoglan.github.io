@@ -1,7 +1,38 @@
+// The navigation stays visible if scripts are disabled.
+const header = document.querySelector('.masthead');
+const toggle = header.querySelector('.menu-toggle');
+const mobileHeader = window.matchMedia('(max-width: 50rem)');
+const setMenu = open => toggle.setAttribute('aria-expanded', String(open));
+const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
+
+toggle.hidden = false;
+toggle.addEventListener('click', () => setMenu(!isOpen()));
+mobileHeader.addEventListener('change', () => setMenu(false));
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && isOpen()) {
+    setMenu(false);
+    toggle.focus();
+  }
+});
+document.addEventListener('click', event => {
+  if (!header.contains(event.target) || event.target.closest('a')) setMenu(false);
+});
+header.addEventListener('focusout', event => {
+  if (event.relatedTarget && !header.contains(event.relatedTarget)) setMenu(false);
+});
+window.addEventListener('pageshow', () => setMenu(false));
+
+const sectionLinks = document.querySelectorAll('.topic-nav a');
 function updateLocation() {
   const target = document.getElementById(window.location.hash.slice(1));
-  if (target?.matches('details')) target.open = true;
-
+  if (target?.matches('details') && !target.open) {
+    target.open = true;
+    target.scrollIntoView();
+  }
+  sectionLinks.forEach(link => {
+    if (link.hash === window.location.hash) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  });
 }
 window.addEventListener('hashchange', updateLocation);
 updateLocation();
@@ -11,12 +42,15 @@ const photoDialog = document.getElementById('origin-photo-dialog');
 if (photoLink && typeof photoDialog?.showModal === 'function') {
   const displayedPhoto = photoLink.querySelector('img');
   const enlargedPhoto = photoDialog.querySelector('img');
+  photoDialog.addEventListener('click', event => {
+    if (event.target === photoDialog) photoDialog.close();
+  });
   photoLink.setAttribute('aria-haspopup', 'dialog');
   photoLink.setAttribute('aria-controls', photoDialog.id);
   photoLink.addEventListener('click', event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
     event.preventDefault();
-    enlargedPhoto.src = displayedPhoto.currentSrc || displayedPhoto.src;
+    enlargedPhoto.src = photoLink.href;
     enlargedPhoto.alt = displayedPhoto.alt;
     photoDialog.showModal();
   });
@@ -31,13 +65,9 @@ if (localTime) {
   setInterval(tick, 30000);
 }
 
-document.querySelectorAll('.route-pin').forEach(link => {
-  const sync = () => link.hash === window.location.hash ? link.setAttribute('aria-current', 'location') : link.removeAttribute('aria-current');
-  window.addEventListener('hashchange', sync); sync();
-});
-
 const flight = document.querySelector('.flight');
 if (flight) {
+  flight.querySelector('.board-hint').hidden = false;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const FLAP = 'ABCDEFGHIJKLMNOPRSTUVYZ0123456789';
   const NS = 'http://www.w3.org/2000/svg';
@@ -90,10 +120,13 @@ if (flight) {
   const plane = el('path', { d: 'M7 0 L-5 -5 L-2 0 L-5 5 Z', fill: '#97442d', opacity: 0 });
   svg.append(halo, plane);
 
-  let raf, next, chain = false;
+  let raf, next, flipping, chain = false;
   const ease = p => p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
   const show = (active, e) => {
-    rows.forEach((row, i) => row.classList.toggle('is-active', i === active));
+    rows.forEach((row, i) => {
+      row.classList.toggle('is-active', i === active);
+      row.setAttribute('aria-pressed', String(i === active));
+    });
     legs.forEach((l, i) => {
       const upto = i < active ? 1 : i === active ? e : 0;
       routes[i].setAttribute('d', upto ? dPath(l.c, upto) : '');
@@ -123,27 +156,35 @@ if (flight) {
     const tick = () => {
       const t = performance.now() - start;
       cells.forEach(c => { c.cell.textContent = t >= c.settle ? c.ch : FLAP[(Math.floor(t / 60) * 7 + c.seed) % FLAP.length]; });
-      if (t < end) setTimeout(tick, 55); else fly(0, true);
+      if (t < end) flipping = setTimeout(tick, 55); else fly(0, true);
     };
     tick();
   };
-  rows.forEach((row, i) => row.addEventListener('click', () => fly(i, false)));
-  if (reduced) { show(legs.length - 1, 1); }
+  let observer;
+  rows.forEach((row, i) => row.addEventListener('click', () => {
+    // A selection during the departure animation takes priority over autoplay.
+    observer?.disconnect();
+    clearTimeout(flipping);
+    cells.forEach(({ cell, ch }) => { cell.textContent = ch; });
+    fly(i, false);
+  }));
+  if (reduced || !('IntersectionObserver' in window)) { show(legs.length - 1, 1); }
   else {
     show(-1, 0);
-    const io = new IntersectionObserver(entries => {
-      if (entries.some(e => e.isIntersecting)) { io.disconnect(); flip(); }
+    observer = new IntersectionObserver(entries => {
+      if (entries.some(e => e.isIntersecting)) { observer.disconnect(); flip(); }
     }, { threshold: .35 });
-    io.observe(flight);
+    observer.observe(flight);
   }
 }
 
 const bindingDemo = document.querySelector('.binding-demo');
 if (bindingDemo) {
+  bindingDemo.querySelector('.binding-tabs').hidden = false;
   const views = [
     { titleFirst: false, chair: 'Deniz', note: 'Deniz is board chair and Selin is a board member.' },
-    { titleFirst: true, chair: 'Deniz', note: 'The title column moves first. Same assignment, so the answer must not change.' },
-    { titleFirst: false, chair: 'Selin', note: 'Same names and titles on the page, but they change owners. The answer must change.' }
+    { titleFirst: true, chair: 'Deniz', note: 'The title column moved to the left. Deniz is still the chair.' },
+    { titleFirst: false, chair: 'Selin', note: 'The names stayed in place. Swapping the titles makes Selin the chair.' }
   ];
   const buttons = [...bindingDemo.querySelectorAll('[data-view]')];
   const rowsEls = [...bindingDemo.querySelectorAll('tr')];

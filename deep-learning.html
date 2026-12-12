@@ -17,18 +17,29 @@
   <meta property="og:image:height" content="744">
   <meta property="og:image:alt" content="Red-lit architecture against a dark sky">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" type="image/png" href="assets/mark.png">
-  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/site.js" defer></script>
 </head>
 <body>
-  <header class="masthead">
-    <a class="brand" href="index.html" aria-label="Ahmet Can Karaoglan, home">
-      <span class="monogram" aria-hidden="true">ACK</span>
-      <span>Ahmet Can Karaoglan</span>
-    </a>
-    <nav aria-label="Site"><a href="index.html#writing">All writing</a></nav>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead shell" id="top">
+    <a class="site-brand" href="index.html" aria-label="Ahmet Can Karaoglan, home">ACK</a>
+    <button class="menu-toggle" hidden type="button" aria-controls="primary-nav" aria-expanded="false">Menu<span aria-hidden="true"></span></button>
+    <nav class="site-nav" id="primary-nav" aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="research.html">Research</a>
+      <a href="work.html">Work</a>
+      <a href="hackathons.html">Hackathons</a>
+      <a href="writing.html" aria-current="true">Writing</a>
+      <a href="about.html">About</a>
+    </nav>
+    <a class="cv-link" href="assets/Ahmet-Can-Karaoglan-CV.pdf" download aria-label="Download CV (PDF)"><svg class="icon download" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg> CV</a>
   </header>
-  <main class="article-preview">
+  <div class="shell">
+    <main id="main" tabindex="-1">
+    <article class="engineering-article">
+    <a href="writing.html" class="article-back"><svg class="icon back" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg> All writing</a>
     <p class="writing-meta">Miuul · <time datetime="2021-06-11">Jun 2021</time> · In Turkish</p>
     <h1 lang="tr">Derin Öğrenme ile Derinlere Yolculuk</h1>
     <p>A Turkish-language introduction to deep learning and how convolutional networks learn features from images.</p>
@@ -37,6 +48,19 @@
       <a href="https://wa.me/?text=https%3A%2F%2Fahmetcankaraoglan.github.io%2Fdeep-learning.html">Share on WhatsApp</a>
     </div>
     <img class="article-cover" src="assets/deep-learning.jpg" alt="Red-lit architecture against a dark sky" width="1000" height="744">
-  </main>
+    </article>
+    </main>
+    <footer class="site-footer" id="contact">
+    <p class="footer-copy">© 2026 Ahmet Can Karaoglan<span class="footer-time" hidden> · İstanbul <time class="local-time"></time></span></p>
+    <nav class="footer-links" aria-label="Elsewhere">
+      <a href="mailto:krglnahmetcan@gmail.com">Email</a>
+      <a href="https://www.linkedin.com/in/ahmetcankaraoglan/">LinkedIn</a>
+      <a href="https://github.com/ahmetcankaraoglan">GitHub</a>
+      <a href="https://www.kaggle.com/ahmetcankaraolan">Kaggle</a>
+      <a href="https://medium.com/@krglnahmetcan">Medium</a>
+    </nav>
+    <a class="to-top" href="#top">Back to top <svg class="icon up" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></a>
+  </footer>
+  </div>
 </body>
 </html>
