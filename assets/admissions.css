@@ -1,0 +1,44 @@
+/* About: keep offers separate from the degrees and studies above. */
+.admissions {
+  list-style: none;
+  margin-top: .65rem;
+  padding: 0;
+  border-top: 1px solid var(--rule);
+}
+.admissions li {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: center;
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--rule);
+  color: var(--muted);
+  font-size: .91rem;
+  line-height: 1.55;
+}
+.admissions img { width: 92%; height: auto; justify-self: center; }
+.admissions img[src$="boston-university.png"] { width: 80%; }
+.admissions img[src$="umass-amherst.png"] { width: 100%; }
+.admissions strong {
+  display: block;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 650;
+  letter-spacing: -.015em;
+  margin-bottom: .1rem;
+}
+.admissions span { display: block; text-wrap: pretty; }
+.admissions-source a {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 44px;
+}
+@media (max-width: 520px) {
+  .admissions li {
+    grid-template-columns: clamp(4.25rem, 20vw, 5.5rem) minmax(0, 1fr);
+    align-items: start;
+    gap: .875rem;
+  }
+  .admissions img { margin-top: .35rem; }
+}
