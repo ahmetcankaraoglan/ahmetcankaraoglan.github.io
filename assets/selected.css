@@ -85,7 +85,7 @@
 }
 .home-story {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 36%;
+  grid-template-columns: minmax(0, 1fr) minmax(16.5rem, 36%);
   align-items: center;
   gap: 1.65rem;
   border-top: 1px solid var(--rule);
@@ -115,29 +115,37 @@
   position: absolute;
   inset: 0;
   padding: 3%;
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) 15%;
+  display: flex;
+  flex-direction: column;
   background: var(--paper);
   border: 1px solid var(--rule);
   box-shadow: 0 5px 15px color-mix(in srgb, var(--ink) 11%, transparent);
   transform-origin: 50% 60%;
-  container-type: inline-size;
 }
-.story-prints img { width: 100%; height: 100%; object-fit: cover; }
+/* Reserve the caption's full height before sizing the photo, including in Safari. */
+.story-prints img {
+  flex: 1 1 0px;
+  width: 100%;
+  min-height: 0;
+  height: auto;
+  object-fit: cover;
+}
 .story-prints img[src*="harvard"] { object-position: 50% 32%; }
 .story-prints img[src*="next24"] { object-position: 50% 63%; }
 .story-prints figcaption {
+  flex: none;
   display: flex;
-  gap: .45rem;
+  flex-wrap: wrap;
+  gap: .1rem .45rem;
   justify-content: space-between;
   align-items: baseline;
-  align-self: end;
+  margin-top: .45rem;
   color: var(--muted);
-  font-size: min(.74rem, 4.4cqi);
-  line-height: 1.35;
+  font-size: .75rem;
+  line-height: 1.25;
 }
 .story-prints [aria-hidden="true"] figcaption { visibility: hidden; }
-.story-prints strong { color: var(--ink); font-weight: 600; }
+.story-prints strong { color: var(--ink); font-size: .875rem; font-weight: 650; }
 .story-prints [data-depth="0"] { z-index: 3; transform: rotate(-3deg); }
 .story-prints [data-depth="1"] { z-index: 2; transform: translate(2%, 0) rotate(6deg); }
 .story-prints [data-depth="2"] { z-index: 1; transform: translate(-2%, -1%) rotate(-9deg); }
