@@ -1,4 +1,4 @@
-/* Homepage additions. Colours and typography come from site.css. */
+/* The project illustrations use the print palette. Page styles come from site.css. */
 #selected-work .home-section-heading { justify-content: flex-start; }
 .work-motion, .story-controls button {
   display: grid;
@@ -17,13 +17,36 @@
 .work-motion:hover, .story-controls button:hover { color: var(--link); background: var(--rule); }
 .work-motion:not(.paused) path + path, .work-motion.paused path:first-child { display: none; }
 .home-projects article { min-width: 0; position: relative; }
-.home-projects canvas {
+.home-projects .panel-graphic {
   width: 100%;
   max-width: 16rem;
-  height: auto;
-  display: block;
+  aspect-ratio: 300 / 220;
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  container-type: size;
+  border-radius: 5px;
+  background: #e8e5da;
   margin: 0 auto .85rem;
 }
+.panel-graphic::after {
+  content:""; position:absolute; inset:0; background:url("grain.svg"); opacity:.1; pointer-events:none; mix-blend-mode:multiply;
+}
+.panel-graphic canvas { width: 100%; height: 100%; position: absolute; inset: 0; object-fit: contain; }
+.home-projects .futureops { background: #fa5824; }
+
+/* Same 24-sheet artwork, proportions and stagger as the portfolio-refresh panel. */
+.futureops .stream { transform:translate(0,-22cqw) rotate(-9deg); }
+.futureops .stream i { position:absolute; margin-left:-19cqw; width:38cqw; height:15cqw; background:#f3efe3; border:.29cqw solid #201e17; transform:translateY(calc(var(--j) * 1.4cqw)) skew(-30deg); }
+.futureops .stream i:last-child { background:repeating-linear-gradient(90deg,#222 0 .4cqw,transparent .4cqw .84cqw),#eeeae0; background-clip:content-box,border-box; padding:5cqw 12cqw; }
+.futureops { --ease: cubic-bezier(.21,.7,.19,1); }
+.futureops.assembling .stream i {
+  animation: sort .68s var(--ease) calc(var(--j) * .027s) backwards;
+}
+.futureops.assembling.paused .stream i { animation-play-state: paused; }
+@keyframes sort { from {opacity:0;transform:translateY(-100%) skew(-30deg)} }
 .home-projects h3 { text-wrap: balance; }
 .home-projects h3 a::after { position: absolute; content: ""; inset: 0; }
 .home-projects article:hover h3 a { text-decoration-thickness: 2px; }
@@ -32,7 +55,7 @@
   .home-projects article { padding-inline: 1.16rem; }
   .home-projects h3 { max-width: 13.5em; }
   @supports (grid-template-rows: subgrid) {
-    .home-projects article:has(canvas:not([hidden])) {
+    .home-projects article:has(.panel-graphic:not([hidden])) {
       display: grid;
       grid-row: span 4;
       grid-template-rows: subgrid;
@@ -42,11 +65,11 @@
   .home-projects article + article { padding-inline-start: 1.16rem; }
   .home-projects article:first-child { padding-inline-start: 0; }
   .home-projects article:last-child { padding-inline-end: 0; }
-  .home-projects canvas { height: 11.25rem; object-fit: contain; }
+  .home-projects .panel-graphic { height: 11.25rem; aspect-ratio: auto; }
 }
 @media (520px < width < 53rem) {
   .home-projects { grid-template-columns: minmax(0, 1fr); }
-  .home-projects article:has(canvas:not([hidden])) {
+  .home-projects article:has(.panel-graphic:not([hidden])) {
     display: grid;
     grid-template-columns: 35% minmax(0, 1fr);
     grid-template-rows: auto auto auto;
@@ -58,18 +81,18 @@
     border-top: 1px solid var(--rule);
     padding: 1.1rem 0 0;
   }
-  .home-projects canvas { grid-area: 1/1/4/2; align-self: center; margin: 0; }
+  .home-projects .panel-graphic { grid-area: 1/1/4/2; align-self: center; margin: 0; }
 }
 .home-story {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 39%;
+  grid-template-columns: minmax(0, 1fr) 36%;
   align-items: center;
-  gap: 2rem;
+  gap: 1.65rem;
   border-top: 1px solid var(--rule);
-  padding-block: 2rem 1.4rem;
+  padding-block: 1.8rem 1rem;
 }
-.home-story p { color: var(--muted); font-size: .94rem; }
-.home-story p + p { margin-top: .65rem; }
+.home-story .journey-motto { color: #aa340f; }
+.home-story .journey-motto p { font-size: clamp(1rem, 3.45cqi, 1.08rem); white-space: normal; text-wrap: balance; }
 .story-link {
   margin-top: .45rem;
   display: inline-flex;
@@ -78,7 +101,7 @@
   font-size: .875rem;
   gap: .35rem;
 }
-.story-album { width: min(100%, 20rem); justify-self: center; }
+.story-album { width: min(100%, 17.5rem); justify-self: center; }
 .story-prints {
   width: 85%;
   aspect-ratio: 1.31;
@@ -134,7 +157,7 @@
   .work-motion, .story-controls button { transition: color .2s, background .2s; }
 }
 @media (max-width: 42rem) {
-  .home-story { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; padding-block: 1.22rem 1rem; }
+  .home-story { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; padding-block: 1.22rem 1rem; }
 }
 @media (max-width: 360px) {
   #selected-work .home-section-heading { column-gap: .2rem; }

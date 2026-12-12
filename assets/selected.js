@@ -7,7 +7,7 @@
     ctx.arc(x, y, radius, 0, tau);
   }
 
-  // Each study uses the same 300 × 220 drawing space and the site's own palette.
+  // Both canvases use a common 300 × 220 drawing space.
   function circular(ctx, t, colors) {
     const { ink, paper, muted, rule, link, route, font } = colors;
     const sheet = (x, y, rotation, fill) => {
@@ -25,9 +25,9 @@
       ctx.lineWidth = .6;
       ctx.strokeRect(0, 0, 136, 172);
     };
-    sheet(166, 110, .205, link);
+    sheet(166, 110, .205, '#f65524');
     ctx.restore();
-    sheet(155, 109, .04, rule);
+    sheet(155, 109, .04, '#f3f0e9');
     ctx.restore();
     sheet(143, 110, -.15, paper);
     ctx.fillStyle = muted;
@@ -39,9 +39,9 @@
     ctx.fillText('Signature circular', 12, 41);
     ctx.fillStyle = muted + '85';
     [112, 97, 107, 68].forEach((w, i) => ctx.fillRect(12, 51 + 5 * i, w, 1.15));
-    ctx.fillStyle = link + '10';
+    ctx.fillStyle = '#fc59341c';
     ctx.fillRect(12, 77, 112, 20);
-    ctx.strokeStyle = link;
+    ctx.strokeStyle = '#fa4816';
     ctx.lineWidth = .85;
     ctx.strokeRect(12, 77, 112, 20);
     ctx.fillStyle = link;
@@ -162,75 +162,53 @@
     };
   }
 
-  function futureOps(ctx, t, colors) {
-    const { ink, paper, link, route } = colors;
-    // A new scan settles onto the stack while the processed page exits below.
-    const cycle = (t % 3) / 3;
-    const ease = v => .5 - .5 * Math.cos(Math.PI * Math.max(0, Math.min(v, 1)));
-    const move = ease((cycle - .12) / .73);
-    ctx.save();
-    ctx.translate(150, 114);
-    ctx.rotate(-.155);
-    for (let i = 11; i >= 0; i--) {
-      const level = i + move - 1;
-      const arriving = i === 0 ? 1 - move : 0;
-      const leaving = i === 11 ? move : 0;
-      const offset = arriving * 42 - leaving * 42;
-      ctx.save();
-      ctx.globalAlpha = 1 - arriving - leaving;
-      ctx.translate(offset, -48 + 9.5 * level - offset * .67);
-      ctx.transform(1, 0, -.64, 1, 0, 0);
-      ctx.translate(-69, -36);
-      ctx.fillStyle = paper;
-      ctx.fillRect(0, 0, 138, 72);
-      ctx.strokeStyle = ink;
-      ctx.lineWidth = 1.45;
-      ctx.strokeRect(0, 0, 138, 72);
-      ctx.fillStyle = link;
-      ctx.fillRect(6, 63, 40, 4);
-      if (i < 2) {
-        ctx.fillStyle = paper;
-        ctx.fillRect(1, 1, 136, 70);
-        ctx.fillStyle = link;
-        ctx.fillRect(11, 9, 16, 12);
-        ctx.fillStyle = ink;
-        ctx.fillRect(34, 10, 48, 3);
-        ctx.fillRect(34, 16, 36, 2);
-        ctx.fillStyle = route;
-        ctx.fillRect(108, 10, 18, 4);
-        ctx.fillStyle = ink;
-        for (let x = 11; x < 125; x += 4) ctx.fillRect(x, 29, x % 3 ? 1.55 : 3, 22);
-        ctx.fillStyle = link;
-        ctx.fillRect(11, 59, 50, 3);
-        ctx.fillRect(98, 59, 28, 3);
-      }
-      ctx.restore();
-    }
-    ctx.restore();
-  }
-
   function startProjects(section) {
-    const drawings = { signora: circular, graphsage: createGraph(), futureops: futureOps };
+    const drawings = { signora: circular, graphsage: createGraph() };
+    const stack = section.querySelector('.futureops');
     const style = getComputedStyle(section);
-    const read = key => style.getPropertyValue('--' + key).trim();
     const colors = {
-      ink: read('ink'), muted: read('muted'), paper: read('paper'), link: read('link'),
-      rule: read('rule'), route: read('map-route'), font: style.fontFamily
+      ink: '#171714', muted: '#63625c', paper: '#fffef9', link: '#af3209',
+      rule: '#cecdc5', route: '#ff5119', font: style.fontFamily
     };
     const canvases = new Map();
     for (const canvas of section.querySelectorAll('canvas[data-drawing]')) {
       const ctx = canvas.getContext('2d');
-      if (!ctx) continue;
+      if (!ctx) return;
       ctx.scale(2, 2);
       canvases.set(canvas, { ctx, paint: drawings[canvas.dataset.drawing] });
-      canvas.hidden = false;
     }
-    if (!canvases.size) return;
+    section.querySelectorAll('.panel-graphic').forEach(panel => { panel.hidden = false; });
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const button = section.querySelector('.work-motion');
     const visible = new Set(canvases.keys());
     let paused = reduced.matches;
     let frame = 0, last = 0, elapsed = 0;
+
+    // The original panel appeared on selection. Here it is always in the grid,
+    // so trigger the same entrance on scroll, pointer entry or keyboard focus.
+    function assemble() {
+      if (paused || stack.classList.contains('assembling')) return;
+      stack.classList.add('assembling');
+    }
+    stack.addEventListener('animationend', event => {
+      if (event.animationName === 'sort' && event.target.matches('.stream i:last-child')) {
+        stack.classList.remove('assembling');
+      }
+    });
+    const project = stack.closest('article');
+    project.addEventListener('pointerenter', e => {
+      if (e.pointerType === 'mouse') assemble();
+    });
+    project.addEventListener('focusin', assemble);
+    if ('IntersectionObserver' in window) {
+      const entrance = new IntersectionObserver(([entry]) => {
+        if (entry.intersectionRatio >= .35) assemble();
+      }, { threshold: .35 });
+      entrance.observe(stack);
+    } else {
+      assemble();
+    }
+
     function render(canvas) {
       const { ctx, paint } = canvases.get(canvas);
       ctx.clearRect(0, 0, 300, 220);
@@ -255,6 +233,8 @@
     function setPaused(value) {
       paused = value;
       button.classList.toggle('paused', paused);
+      stack.classList.toggle('paused', paused);
+      if (!paused && button.hidden === false) assemble();
       button.title = paused ? 'Play project animations' : 'Pause project animations';
       button.setAttribute('aria-label', button.title);
       update();
@@ -271,10 +251,10 @@
       for (const canvas of canvases.keys()) observer.observe(canvas);
     }
     document.addEventListener('visibilitychange', update);
+    setPaused(paused);
     button.hidden = false;
     button.addEventListener('click', () => setPaused(!paused));
     reduced.addEventListener('change', e => setPaused(e.matches));
-    setPaused(paused);
   }
 
   function startAlbum(album) {
