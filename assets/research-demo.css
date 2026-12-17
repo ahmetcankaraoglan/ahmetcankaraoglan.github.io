@@ -1,0 +1,27 @@
+/* Research page only: two-table form demo. Scoped to .order-demo so shared styles stay unchanged. */
+.order-demo { margin: 1.2rem 0 1.4rem; display: grid; gap: .8rem; }
+.order-demo .order-demo-flag { margin: -.4rem 0 0; }
+.order-demo .order-tables { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
+.order-demo .order-tables table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.order-demo .order-tables th { text-align: left; font: 600 .7rem ui-monospace, Menlo, monospace; letter-spacing: .1em; text-transform: uppercase; color: #6b737c; padding: .2rem .5rem; }
+.order-demo .order-tables td { height: 2.4rem; padding: 0 .5rem; border-top: 1px solid var(--rule); transition: background .3s, outline-color .3s; white-space: nowrap; }
+.order-demo .order-people tr.is-target td { font-weight: 650; }
+.order-demo .order-titles tr.is-match td { background: #f6e6df; font-weight: 650; }
+.order-demo .order-titles tr.is-nearest td { border-top: 2px dashed var(--map-route); border-bottom: 2px dashed var(--map-route); }
+.order-demo .order-titles tr.is-nearest td:first-child { border-left: 2px dashed var(--map-route); }
+.order-demo .order-titles tr.is-nearest td:last-child { border-right: 2px dashed var(--map-route); }
+.order-demo .order-legend { margin: .2rem 0 0; font-size: .82rem; color: #5b636b; text-align: left !important; }
+.order-demo .key-nearest { padding: 0 .3rem; outline: 2px dashed var(--map-route); outline-offset: -2px; }
+.order-demo .key-match { padding: 0 .3rem; background: #f6e6df; }
+.order-demo .order-cues { margin: .2rem 0 .4rem; display: grid; gap: .3rem; }
+.order-demo .order-cues div { display: flex; justify-content: space-between; gap: 1rem; border-top: 1px solid var(--rule); padding-top: .3rem; }
+.order-demo .order-cues dt { font-size: .88rem; color: #5b636b; }
+.order-demo .order-cues dd { margin: 0; font-weight: 650; }
+.order-demo .binding-note { margin: 0; font-size: .92rem; text-align: left !important; }
+@media (max-width: 420px) {
+  .order-demo .order-tables { gap: .5rem; }
+  .order-demo .order-tables td, .order-demo .order-tables th { padding-left: .3rem; padding-right: .3rem; font-size: .88rem; }
+}
+
+/* Research page: space before the second question heading */
+#research .reading > h3:not(:first-child) { margin-top: 1.8rem; }

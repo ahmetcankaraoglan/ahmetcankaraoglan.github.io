@@ -55,15 +55,15 @@
             <div class="project-lead">
               <p>I lead development of a system that reads scanned signature circulars to find who can sign, who has to sign together, and when their authority expires. Each record points to the source page so a reviewer can check it.</p>
               <dl class="project-evidence">
-                <dt>Per document in local testing</dt>
+                <dt>Review time per document in local testing</dt>
                 <dd aria-label="About 26 minutes down to 6 to 10 minutes">≈26 → 6–10 <small>min</small></dd>
               </dl>
             </div>
             <details class="activity-details" id="signora-error-analysis">
               <summary>Read the error analysis</summary>
-              <p class="meta">One internal pre-production evaluation</p>
-              <p>I traced errors from one run on 87 Turkish signature circulars. The pipeline read 289 of 291 signatory names correctly and assigned the correct title in 234 of 291 cases. In 28 title errors, the correct title already appeared in the system’s records. The linking step failed to attach it to the right person.</p>
-              <p>In this version, rules based on the positions of fields on the page made the final assignments.</p>
+              <p class="meta">Gold benchmark · 87 documents · 56 development, 31 evaluation</p>
+              <p>I built an 87-document gold benchmark (56 development, 31 evaluation), a field-level scorer and a no-regression gate that every change must pass. On the 31-document evaluation set, SIGNORA reached 91.5% field-level accuracy (2,302/2,517) and 99.6% accuracy on authorization decisions (6,598/6,622), with zero false authorizations.</p>
+              <p>I traced 157 title, date and rule errors to the component that produced them. 58% came from the integration stage (linking values to people and deriving dates), not from the LLM (20%) or rule readers (13%), which shifted engineering effort to the linking logic. During development, I removed a title-inheritance rule that had produced 252 false authorizations.</p>
             </details>
             <details class="activity-details" id="signora-model-comparison">
               <summary>Compare Gemma 4 31B, Gemma 4 26B, and Qwen3.8 27B</summary>
@@ -75,13 +75,10 @@
                     <tr><th scope="row">Correct cells</th><td><strong>403 / 431</strong></td><td>375 / 424</td><td>355 / 385</td></tr>
                     <tr><th scope="row">Correct decisions</th><td>32 / 32</td><td>32 / 32</td><td>30 / 32</td></tr>
                     <tr><th scope="row">Authority-rule cells (of 99)</th><td>89</td><td>87</td><td>58</td></tr>
-                    <tr><th scope="row">Cost per document</th><td>$0.030</td><td><strong>$0.005</strong></td><td>$0.107</td></tr>
-                    <tr><th scope="row">Median time</th><td>94 s</td><td>91 s</td><td>153 s</td></tr>
                   </tbody>
                 </table>
               </div>
-              <p>No model gave a false “yes.” We kept the 31B model: the 26B model was 5.5 times cheaper but missed more header fields. The Qwen result says more about the pipeline than the model: it was tuned for Gemma, Qwen’s reasoning tokens filled the output limits, and two pipeline steps never ran.</p>
-              <p>A separate finding mattered more for speed than the model choice. Removing a fixed provider order cut one page from 250 to 85 seconds with the same model, and accuracy did not drop.</p>
+              <p>No model gave a false “yes.” We kept the 31B model because the 26B model missed more header fields. The Qwen result says more about the pipeline than the model: it was tuned for Gemma, Qwen’s reasoning tokens filled the output limits, and two pipeline steps never ran.</p>
             </details>
             <p class="small-link"><a href="hackathons.html#hackathon-docex">Explore the DOCEX follow-on</a></p>
           </article>
@@ -107,8 +104,8 @@
                 <dd>2.65 million</dd>
               </dl>
             </div>
-            <p class="result">In an internal evaluation, recall increased from about 5% for the existing rules to about 30% with GraphSAGE.</p>
-            <p><strong>What I would test next.</strong> How much of that improvement holds on later transactions, when investigators have a fixed review budget?</p>
+            <p class="result">In an internal evaluation over the same period, with similar numbers of customers flagged, recall was about 5% for the bank’s rules and about 30% for GraphSAGE.</p>
+            <p><strong>What I would test next.</strong> I would turn off message passing and test how much of the graph the model can still infer from the same transaction features.</p>
             <p class="small-link"><a href="first-graph-model.html">What I learned building my first graph model</a></p>
           </article>
           <article class="project" id="docex">
@@ -123,7 +120,7 @@
           <p>One of my first models at ING used Isolation Forest to flag unusual patterns in retail insurance sales. The Internal Control team adopted it for monthly monitoring.</p>
           <p>I benchmarked four YOLOv11 model sizes across seven document types to locate signatures, stamps, dates, and handwriting on scans. The unified detection model is now used in seven departments.</p>
           <p>For signature verification, I separated stamps that overlapped signatures with segmentation models, then compared the cleaned signatures with a Siamese network. One-shot verification reached about 95% accuracy in internal testing.</p>
-          <p>I also helped lead development of ING Türkiye’s first LLM assistant that searches internal documents before answering (RAG). It reduced internal support time by about 60%. I worked with IT and compliance on what we could run on the bank’s infrastructure.</p>
+          <p>I also helped lead development of an ING Türkiye LLM assistant that searches internal documents before answering (RAG). It reduced internal support time by about 60%. I worked with IT and compliance on what we could run on the bank’s infrastructure.</p>
         </details>
       </div>
     </section>
@@ -132,14 +129,14 @@
       <div class="section-body">
         <h3>ING</h3>
         <dl class="history">
-          <div><dt>Sep 2025 to present</dt><dd><strong>Senior Data Scientist</strong><br>Chief Analytics Office · Mentoring two junior data scientists in computer vision and NLP</dd></div>
+          <div><dt>Sep 2025 to present</dt><dd><strong>Senior Data Scientist</strong><br>Chief Analytics Office · Mentoring three junior data scientists in computer vision and NLP</dd></div>
           <div><dt>Sep 2024 to Sep 2025</dt><dd><strong>Data Scientist</strong><br>Chief Analytics Office · Document intelligence and financial crime</dd></div>
           <div><dt>Feb 2021 to Jun 2022</dt><dd><strong>Data Scientist</strong><br>Non-Financial Risk Analytics</dd></div>
         </dl>
-        <h3 class="subsection">Before ING</h3>
+        <h3 class="subsection">Teaching and early engineering</h3>
         <dl class="history">
           <div><dt>May 2020 to Sep 2022</dt><dd><strong>Teaching Assistant and Mentor</strong><br>Veri Bilimi Okulu · <a href="writing.html#teaching">Teaching</a></dd></div>
-          <div><dt>Oct 2019 to Jul 2021</dt><dd><strong>Project Assistant</strong><br>Turkish Aerospace · LiDAR and computer vision for runway debris detection</dd></div>
+          <div><dt>Oct 2019 to Aug 2020</dt><dd><strong>Project Assistant, LIFT UP Program</strong><br>Turkish Aerospace · CNN-based runway debris detection</dd></div>
           <div><dt>Jul to Aug 2019</dt><dd><strong>Engineering Intern</strong><br>ASELSAN · Electric and hybrid vehicle simulation in MATLAB/Simulink</dd></div>
           <div><dt>Jun to Jul 2018</dt><dd><strong>Engineering Intern</strong><br>Otokar · Electromechanical systems testing</dd></div>
         </dl>

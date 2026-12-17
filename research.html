@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="Research interests in document understanding, model evaluation, and graph learning.">
+  <meta name="description" content="Research interests: how training shapes the evidence a model uses, and whether models act on what they encode.">
   <title>Research | Ahmet Can Karaoğlan</title>
   <meta property="og:type" content="website">
   <meta property="og:locale" content="en_US">
   <meta property="og:site_name" content="Ahmet Can Karaoğlan">
   <meta property="og:title" content="Research | Ahmet Can Karaoğlan">
-  <meta property="og:description" content="Research interests in document understanding, model evaluation, and graph learning.">
+  <meta property="og:description" content="Research interests: how training shapes the evidence a model uses, and whether models act on what they encode.">
   <meta property="og:url" content="https://ahmetcankaraoglan.github.io/research.html">
   <meta property="og:image" content="https://ahmetcankaraoglan.github.io/assets/social.jpg">
   <meta property="og:image:width" content="1200">
@@ -20,7 +20,9 @@
   <link rel="canonical" href="https://ahmetcankaraoglan.github.io/research.html">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="assets/research-demo.css">
   <script src="assets/site.js" defer></script>
+  <script src="assets/research-demo.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -38,62 +40,86 @@
   </header>
   <div class="shell">
     <main id="main" tabindex="-1">
-    <div class="page-heading"><h1 id="research-heading">Questions I want to study</h1><p class="page-lede">I’m applying to PhD programs and open to research collaborations. This is the question I want to work on, and how I would start testing it.</p></div>
+    <div class="page-heading"><h1 id="research-heading">Questions I want to study</h1><p class="page-lede">Can two models trained on the same examples in different orders be equally accurate and still rely on different evidence? This is the question I want to work on, and how I would start testing it.</p></div>
     <section class="section primary-section" id="research" aria-labelledby="research-heading">
       
       <div class="section-body reading">
-        <h3>How do models learn relationships?</h3>
-        <p>I want to understand when a model uses the relationships in its input. In a transaction graph, which connections add information beyond an account’s own history? In a document, can a model keep a fact attached to the right person when the layout changes?</p>
-        <p>For a first study, I’d test vision-language models on pairs of forms with layouts held out from tuning. One test moves the fields while preserving the assignment. Another keeps the same names and values on the page but changes who they belong to. I’d score both answers in each pair and use verified transcriptions to see how much of the error comes from reading the text.</p>
-        <p>Where linking errors persist, I’d test whether changing the model’s internal representation of a relationship changes its answer in the expected direction.</p>
-        <figure class="binding-demo" id="binding-example" aria-labelledby="binding-demo-title">
-          <figcaption id="binding-demo-title" class="binding-title">Try the test pair</figcaption>
-          <div class="binding-tabs" role="group" aria-label="Test condition">
-            <button type="button" data-view="0" aria-pressed="true">Original</button>
-            <button type="button" data-view="1" aria-pressed="false">Move the fields</button>
-            <button type="button" data-view="2" aria-pressed="false">Swap the titles</button>
+        <h3>When does a shortcut give way?</h3>
+        <p>Imagine a form with the code A printed beside Deniz’s name in one table and beside the job title Chair in another. The nearest title is usually correct, but here Director is closer to Deniz’s name. Asked for Deniz’s title, a vision-language model answers Director. Did it miss the link, or did it encode the correct relationship and still choose the nearer title?</p>
+        <p>Choosing the nearest title is a shortcut. Following the code requires matching symbols across two tables. When both work, a correct answer cannot tell me which strategy the model used. Forms let me vary the cues independently and test whether a relationship becomes detectable in a model’s internal states before it guides the model’s answers.</p>
+        <figure class="order-demo" id="binding-example" aria-labelledby="order-demo-title">
+          <figcaption id="order-demo-title" class="binding-title">Try the four versions of one form</figcaption>
+          <p class="binding-label order-demo-flag">Synthetic illustration · not model output</p>
+          <div class="binding-tabs" role="group" aria-label="Form version">
+            <button type="button" data-state="0" aria-pressed="true">Original</button>
+            <button type="button" data-state="1" aria-pressed="false">Move Director closer</button>
+            <button type="button" data-state="2" aria-pressed="false">Swap the letters</button>
+            <button type="button" data-state="3" aria-pressed="false">Both edits</button>
           </div>
           <div class="binding-grid">
-            <div class="binding-form" aria-live="polite">
+            <div class="binding-form order-form">
               <span class="binding-label">Signature circular · synthetic</span>
-              <table><thead><tr><th data-col="name">Name</th><th data-col="title">Title</th></tr></thead>
-                <tbody><tr data-person="Deniz"><td data-col="name">Deniz A.</td><td data-col="title">Board Chair</td></tr><tr data-person="Selin"><td data-col="name">Selin K.</td><td data-col="title">Board Member</td></tr></tbody></table>
+              <div class="order-tables">
+                <table class="order-people">
+                  <thead><tr><th>Name</th><th>Code</th></tr></thead>
+                  <tbody><tr class="is-target"><td>Deniz A.</td><td>A</td></tr><tr><td>Selin K.</td><td>B</td></tr></tbody>
+                </table>
+                <table class="order-titles" aria-live="polite">
+                  <thead><tr><th>Code</th><th>Title</th></tr></thead>
+                  <tbody><tr class="is-nearest is-match"><td>A</td><td>Chair</td></tr><tr><td>B</td><td>Director</td></tr></tbody>
+                </table>
+              </div>
+              <p class="order-legend"><span class="key-nearest">Dashed</span> nearest to Deniz · <span class="key-match">Shaded</span> matches code A</p>
             </div>
-            <div class="binding-answer">
+            <div class="binding-answer" aria-live="polite">
               <span class="binding-label">Question</span>
-              <strong>Who is board chair?</strong>
+              <strong>What is Deniz’s title?</strong>
+              <dl class="order-cues">
+                <div><dt>Nearest title</dt><dd class="cue-nearest">Chair</dd></div>
+                <div><dt>Code A points to</dt><dd class="cue-match">Chair</dd></div>
+              </dl>
               <span class="binding-label">Correct answer</span>
-              <span class="binding-result">Deniz A.</span>
-              <p class="binding-note">Deniz is board chair and Selin is a board member.</p>
+              <span class="binding-result">Chair</span>
+              <p class="binding-note">The cues agree. Both point to Chair.</p>
             </div>
           </div>
         </figure>
-        <p class="small-link"><a href="work.html#graphsage">GraphSAGE case study</a> · <a href="work.html#signora-error-analysis">SIGNORA error analysis</a></p>
+        <p>I would fine-tune a small open-weight vision-language model and its vision encoder. Codes would always be reliable. The nearest title would be correct on 90% of two-person forms in one condition and 50% in the other. I expect a stronger initial bias toward proximity at 90%.</p>
+        <p>For each seed, I would train two copies of the same model on the same examples from the 90% condition. I would place exceptions early in one run and late in the other, match training budgets and end both runs with an identical block.</p>
+        <p>At matched checkpoints, I would track the log odds of the correct title over its nearer rival on unseen layouts where the cues conflict. I expect early exceptions to favor code matching. If the gap vanished during the final block, I would question whether the effect lasts.</p>
+        <h3>Does the model use what it encodes?</h3>
+        <p>At each checkpoint, I would train a linear probe on activations at the name in a vision encoder with full-page attention. Can it recover the correct title on unseen layouts while the model still favors proximity?</p>
+        <p>A successful probe alone would show only that the information was recoverable. On held-out pairs differing only in the codes beside the titles, I would patch those activations from one page into the other. If the model uses these activations to match codes, I expect the patch to shift the log odds toward the donor page’s title.</p>
+        <p class="small-link"><a href="work.html#signora-error-analysis">SIGNORA error analysis</a> · <a href="work.html#graphsage">GraphSAGE case study</a></p>
       </div>
     </section>
     <section class="section" id="preliminary" aria-labelledby="prelim-heading">
-      <h2 class="section-label" id="prelim-heading">First signal</h2>
+      <h2 class="section-label" id="prelim-heading">Where it started</h2>
       <div class="section-body reading">
-        <h3>The models read the rule but lost its owner</h3>
-        <p class="meta">Gemma 4 31B, Gemma 4 26B, Qwen3.8 27B · 9 signature circulars · Nov 2026</p>
-        <p>While comparing Gemma 4 31B, Gemma 4 26B, and Qwen3.8 27B for <a href="work.html#signora-model-comparison">SIGNORA</a>, one field stood out. All three read the authority rules almost perfectly: the signing combination, the transaction type, and the limits. But in all nine documents, none of them recorded which named person a rule applied to.</p>
-        <p>Reading errors looked different. When a name was misread, all three models misread it the same way, which points to the OCR text rather than the model. That is the split the study is built around: errors in reading the page, and errors in linking what was read to the right person.</p>
-        <p class="small-link">This was not a controlled experiment. The next step is the synthetic test pairs above, run on the same models.</p>
+        <h3>What we never asked the model</h3>
+        <p class="meta">SIGNORA · ING</p>
+        <p>At ING, I designed <a href="work.html#signora">SIGNORA</a> to identify who can sign on a company’s behalf. On one document, it marked eight job titles as missing. I found all eight in the logs. The model had read them correctly, but our deterministic matching routine had failed to assign them to the right people. We began evaluating extraction and matching separately. Since every model’s output went through the same routine, we had never asked the models themselves which title belonged to whom.</p>
       </div>
     </section>
     <section class="section" id="related" aria-labelledby="related-heading">
       <h2 class="section-label" id="related-heading">Related work</h2>
       <div class="section-body reading">
-        <p>Layout-aware document models such as LayoutLM and LayoutLMv3 combine text with its position on the page, and OCR-free models such as Donut and Pix2Struct read the page image directly. Benchmarks like DocVQA test whether a model can answer questions about a document, but usually not whether it keeps a value attached to the right entity when the layout or the assignment changes.</p>
-        <p>Work on binding in language models asks how a model represents which attribute belongs to which entity, and uses interventions on internal activations to test it. Recent studies report that vision-language models struggle with binding in images. My question sits between these: binding in documents, where layout carries the relationship.</p>
         <ul class="ref-list">
-          <li>Xu et al. LayoutLM: Pre-training of Text and Layout for Document Image Understanding. KDD 2020.</li>
-          <li>Huang et al. LayoutLMv3: Pre-training for Document AI with Unified Text and Image Masking. ACM MM 2022.</li>
-          <li>Mathew, Karatzas, Jawahar. DocVQA: A Dataset for VQA on Document Images. WACV 2021.</li>
-          <li>Kim et al. OCR-free Document Understanding Transformer (Donut). ECCV 2022.</li>
-          <li>Lee et al. Pix2Struct: Screenshot Parsing as Pretraining for Visual Language Understanding. ICML 2023.</li>
-          <li>Feng and Steinhardt. How Do Language Models Bind Entities in Context? ICLR 2024.</li>
-          <li>Campbell et al. Understanding the Limits of Vision Language Models Through the Lens of the Binding Problem. NeurIPS 2024.</li>
+          <li>Chen, Shwartz-Ziv, Cho, Leavitt, Saphra. <a href="https://proceedings.iclr.cc/paper_files/paper/2024/hash/3e8df255a03b383f30abe09203770213-Abstract-Conference.html">Sudden Drops in the Loss: Syntax Acquisition, Phase Transitions, and Simplicity Bias in MLMs</a>. ICLR 2024.</li>
+          <li>Cohen and Mooney. <a href="https://proceedings.mlr.press/v306/cohen26d.html">MET-Bench: Multimodal Entity Tracking for Evaluating the Limitations of Vision-Language and Reasoning Models</a>. ICML 2026.</li>
+          <li>Juneja, Bansal, Cho, Sedoc, Saphra. <a href="https://arxiv.org/abs/2205.12411">Linear Connectivity Reveals Generalization Strategies</a>. ICLR 2023.</li>
+          <li>Kim and Schuster. <a href="https://aclanthology.org/2023.acl-long.213/">Entity Tracking in Language Models</a>. ACL 2023.</li>
+          <li>Qin, Saphra, Alvarez-Melis. <a href="https://doi.org/10.18653/v1/2025.emnlp-main.593">Data Drives Unstable Hierarchical Generalization in LMs</a>. EMNLP 2025.</li>
+          <li>Saravanan, Tapaswi, Gandhi. <a href="https://arxiv.org/abs/2505.22200">Investigating Mechanisms for In-Context Vision Language Binding</a>. CVPR Workshops (MIV) 2025.</li>
+          <li>Yi, Minot, Lee. <a href="https://aclanthology.org/2026.akbc-1.16/">GRACE: Graph-Grounded Reflective Agent Copilot Engine for Expert-in-the-Loop Knowledge Expansion</a>. AKBC 2026.</li>
+        </ul>
+      </div>
+    </section>
+    <section class="section" id="publication" aria-labelledby="publication-heading">
+      <h2 class="section-label" id="publication-heading">Publication</h2>
+      <div class="section-body reading">
+        <ul class="ref-list">
+          <li>Karaoğlan, A. C., Tosun, E., Uçar, A., &amp; Karaderili, M. (2020). Foreign Object Detection with High Accuracy Lidar Sensor. In <em>LIFT UP Industry-Focused Undergraduate Graduation Projects Proceedings 2019–2020</em>. Turkish Aerospace Industries (TUSAŞ); Hakim Yayıncılık. ISBN 978-605-9439-62-6.</li>
         </ul>
       </div>
     </section>
