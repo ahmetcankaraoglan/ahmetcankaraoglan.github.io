@@ -44,6 +44,7 @@
     <h1 tabindex="-1">What I learned building my first graph model</h1>
     <p>When I returned to ING in İstanbul, my first project was to help prioritize suspicious transaction alerts. I taught myself graph neural networks while working on it. I had to decide what the connections should mean before I could decide what the model should learn from them.</p>
     <p>Take two accounts with similar transaction histories. One might transact with counterparties that rarely appear elsewhere. The other might share counterparties with several accounts in the graph. Those accounts can have similar activity on their own and still sit in very different neighborhoods.</p>
+    <p>Later, I traced transfers from some accounts flagged only by GraphSAGE to others the bank had flagged before. A neural network might have outperformed our SQL rules without using information from neighboring accounts. Even if I could measure how much the graph helped overall, how would I know if the model had used the same connections I traced?</p>
     <p>To isolate what those connections add, I’d compare a model that sees only account features with one that also sees the graph. I’d use the same account features and evaluation period for both, then compare how many relevant cases each puts among the alerts investigators have time to review.</p>
     <div class="article-links">
       <a href="work.html#graphsage">GraphSAGE case study</a>
