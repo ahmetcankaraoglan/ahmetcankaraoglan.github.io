@@ -6,21 +6,140 @@ function updateLocation() {
 window.addEventListener('hashchange', updateLocation);
 updateLocation();
 
-const photoLink = document.querySelector('.photo-view');
-const photoDialog = document.getElementById('origin-photo-dialog');
-if (photoLink && typeof photoDialog?.showModal === 'function') {
-  const displayedPhoto = photoLink.querySelector('img');
-  const enlargedPhoto = photoDialog.querySelector('img');
-  photoLink.setAttribute('aria-haspopup', 'dialog');
-  photoLink.setAttribute('aria-controls', photoDialog.id);
-  photoLink.addEventListener('click', event => {
-    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
-    event.preventDefault();
-    enlargedPhoto.src = displayedPhoto.currentSrc || displayedPhoto.src;
-    enlargedPhoto.alt = displayedPhoto.alt;
-    photoDialog.showModal();
-  });
-}
+// Enhance photographs only. The original file links still work without JavaScript.
+(() => {
+  const photos = [...document.querySelectorAll(
+    'main img.portrait, .story-prints img, .photo-view img, .event-photo img, .mentoring-photos img'
+  )];
+  if (!photos.length) return;
+  const mouse = matchMedia('(any-hover: hover) and (any-pointer: fine)');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const album = document.querySelector('.story-prints');
+  const viewer = document.getElementById('origin-photo-dialog') || document.createElement('dialog');
+  const supported = typeof viewer.showModal === 'function';
+  let active = 0;
+  let opener;
+  let raised;
+  let swipedUntil = 0;
+
+  function lower() {
+    if (!raised) return;
+    raised.classList.remove('is-lifted');
+    for (const prop of ['--grow', '--shift-x','--shift-y']) raised.style.removeProperty(prop);
+    raised = null;
+  }
+  function lift(img) {
+    lower();
+    if (motion.matches || !mouse.matches || viewer.open) return;
+    const target = img.closest('.story-prints figure') || img;
+    const box = target.getBoundingClientRect();
+    if (box.width < 1 || box.height < 1) return;
+    const w = document.documentElement.clientWidth, h = window.innerHeight;
+    const edge = 12;
+    const ratio = Math.min(box.width < 250 ? 1.34 : 1.17, (w - 2*edge)/box.width);
+    if (ratio <= 1) return;
+    const offset = (start, size, limit) => {
+      const extra = size * (ratio - 1) / 2;
+      return Math.min(limit - edge - (start + size + extra), Math.max(0, edge - (start - extra)));
+    };
+    target.style.setProperty('--grow', String(ratio));
+    target.style.setProperty('--shift-x', offset(box.left,box.width,w) + 'px');
+    target.style.setProperty('--shift-y', (box.height * ratio > h - 2*edge ? 0 : offset(box.top,box.height,h)) + 'px');
+    target.classList.add('is-lifted');
+    raised = target;
+  }
+
+  if (supported) {
+    viewer.id ||= 'photo-viewer';
+    viewer.className = 'photo-viewer';
+    viewer.setAttribute('aria-label','Photo viewer');
+    viewer.innerHTML = '<div class="pv-actions"><button type="button" data-prev aria-label="Previous photo">←</button><span class="pv-count"></span><button type="button" data-next aria-label="Next photo">→</button><button type="button" data-close autofocus>Close</button></div><img alt=""><p aria-live="polite"></p>';
+    if (!viewer.isConnected) document.body.append(viewer);
+    viewer.querySelector('[data-close]').onclick = () => viewer.close();
+    viewer.querySelector('[data-next]').onclick = () => show(active + 1);
+    viewer.querySelector('[data-prev]').onclick = () => show(active - 1);
+    viewer.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') show(active + 1);
+      if (e.key === 'ArrowLeft') show(active - 1);
+    });
+    viewer.addEventListener('click', e => {
+      if (e.target !== viewer) return;
+      const r = viewer.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) viewer.close();
+    });
+    viewer.addEventListener('close', () => {
+      viewer.querySelector('img').removeAttribute('src');
+      opener?.focus({preventScroll:true});
+    });
+  }
+  function show(number) {
+    active = (number + photos.length) % photos.length;
+    const img = photos[active], big = viewer.querySelector('img');
+    const largest = img.getAttribute('srcset')?.split(',').pop().trim().split(/\s+/)[0];
+    const fallback = img.currentSrc || img.src;
+    big.onerror = () => { big.onerror = null; big.src = fallback; };
+    big.alt = img.alt;
+    big.src = largest || fallback;
+    viewer.querySelector('.pv-count').textContent = (active + 1) + ' / ' + photos.length;
+    const caption = img.closest('figure')?.querySelector('figcaption');
+    viewer.querySelector('p').textContent = caption && !img.closest('.mentoring-photos') ?
+      caption.textContent.trim().split(' · LinkedIn')[0].replace(' Open for full size.', '') : img.alt;
+  }
+  function enable(control, getPhoto) {
+    if (!supported) return;
+    control.setAttribute('aria-haspopup','dialog');
+    control.setAttribute('aria-controls',viewer.id);
+    if (control.tagName !== 'A') {
+      control.setAttribute('role','button');
+      control.tabIndex = 0;
+      control.setAttribute('aria-label',control === album ? 'Enlarge the current photo' : 'Enlarge photo. ' + getPhoto().alt);
+    }
+    function open() {
+      lower();
+      opener = control;
+      show(photos.indexOf(getPhoto()));
+      viewer.showModal();
+    }
+    control.addEventListener('keydown', e => {
+      if ((e.key === ' ' || e.key === 'Enter') && control.tagName !== 'A') {
+        e.preventDefault(); open();
+      }
+    });
+    control.addEventListener('click', e => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.button !== 0) return;
+      e.preventDefault();
+      if (control === album && Date.now() < swipedUntil) return;
+      open();
+    });
+  }
+
+  for (const img of photos) {
+    const figure = img.closest('.story-prints figure');
+    const target = figure || img;
+    target.classList.add('zoomable-photo');
+    target.addEventListener('pointerenter', e => {
+      if (e.pointerType === 'mouse' && (!figure || figure.dataset.depth === '0')) lift(img);
+    });
+    target.addEventListener('pointerleave', () => { if (target === raised) lower(); });
+    if (!figure) enable(img.closest('a') || img, () => img);
+  }
+  if (album) {
+    let start;
+    album.addEventListener('pointerdown', e => { start = [e.clientX, e.clientY]; });
+    album.addEventListener('pointerup', e => {
+      if (start && Math.hypot(start[0]-e.clientX, start[1]-e.clientY) > 8) {
+        swipedUntil = Date.now()+350;
+        lower();
+      }
+      start = null;
+    });
+    album.addEventListener('pointercancel', () => { start = null; });
+    enable(album, () => album.querySelector('figure[data-depth="0"] img') || album.querySelector('img'));
+  }
+  window.addEventListener('resize',lower);
+  window.addEventListener('scroll',lower,{ passive:true });
+  motion.addEventListener('change',lower);
+})();
 
 const localTime = document.querySelector('.local-time');
 if (localTime) {

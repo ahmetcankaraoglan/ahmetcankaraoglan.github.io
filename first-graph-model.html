@@ -43,10 +43,12 @@
     <a href="writing.html" class="article-back">Back to writing</a>
     <p class="writing-meta">Engineering note · <time datetime="2026-12">Dec 2026</time></p>
     <h1 tabindex="-1">What I learned building my first graph model</h1>
-    <p>When I returned to ING in İstanbul, my first project was to help prioritize suspicious transaction alerts. I taught myself graph neural networks while working on it. I had to decide what the connections should mean before I could decide what the model should learn from them.</p>
-    <p>Take two accounts with similar transaction histories. One might transact with counterparties that rarely appear elsewhere. The other might share counterparties with several accounts in the graph. Those accounts can have similar activity on their own and still sit in very different neighborhoods.</p>
-    <p>Later, I traced transfers from some accounts flagged only by GraphSAGE to others the bank had flagged before. A neural network might have outperformed our SQL rules without using information from neighboring accounts. Even if I could measure how much the graph helped overall, how would I know if the model had used the same connections I traced?</p>
-    <p>To isolate what those connections add, I’d compare a model that sees only account features with one that also sees the graph. I’d use the same account features and evaluation period for both, then compare how many relevant cases each puts among the alerts investigators have time to review.</p>
+    <p>When I returned to ING, I taught myself graph neural networks for a project on suspicious transactions. The part I’d spend more time on today is deciding what counts as a fair comparison.</p>
+    <p>Imagine two accounts. Each receives ten transfers for the same total amount in a week. The first gets all ten from one sender. The second gets one from each of ten senders. A table with just the transfer count and total would make those accounts look identical.</p>
+    <p>Now add one column, the number of distinct senders. A model can tell the accounts apart without ever looking up a neighbor. In a graph with one directed edge per sender and recipient for that week, that column is the account’s in-degree.</p>
+    <p>This matters because the paths I traced from some of our flagged accounts looked persuasive to me. I could follow a chain of transfers back to an account the bank had already flagged. The diagram gave me a plausible explanation, but the model could have reached the same decision using a single column.</p>
+    <p><strong>The comparison I’d run now.</strong> I’d train two versions with the same input features, data splits and review budget, allowing only one to aggregate messages from neighbors. Then I’d repeat the comparison after removing features derived from connections, such as the sender count in this example.</p>
+    <p>The first comparison asks how much message passing adds to a feature table. The second asks how that answer changes when the table reveals less about the network. I’d start my next team session by putting those two accounts on the board.</p>
     <div class="article-links">
       <a href="work.html#graphsage">GraphSAGE case study</a>
       <a href="research.html">Related research questions</a>

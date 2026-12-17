@@ -39,7 +39,7 @@
   </header>
   <div class="shell">
     <main id="main" tabindex="-1">
-    <div class="page-heading"><h1 id="work-heading">Machine learning systems I’ve built at ING</h1><p class="page-lede">I design and deploy machine learning and generative AI systems at ING. My work spans graph neural networks and anomaly detection for financial crime, computer vision for signature verification, and language models for document understanding, retrieval-augmented generation (RAG), and agent workflows. I take projects from problem definition and model benchmarking through deployment and monitoring.</p></div>
+    <div class="page-heading"><h1 id="work-heading">Selected machine learning projects</h1><p class="page-lede">At ING, I work with teams that review company documents and investigate suspicious transactions. Here are the decisions behind three systems I’ve worked on, alongside an open-source prototype and an OCR project in progress.</p></div>
     <section class="section primary-section" id="work" aria-labelledby="work-heading">
       
       <div class="section-body">
@@ -48,13 +48,14 @@
           <a href="#futureops">FutureOps</a>
           <a href="#graphsage">GraphSAGE</a>
           <a href="#docex">DOCEX</a>
+          <a href="#ocr-benchmark-work">OCR Playground</a>
         </nav>
         <div class="project-list">
           <article class="project" id="signora">
             <h3>Who can sign for a company?</h3>
-            <p class="meta">SIGNORA · Turkish signature circulars</p>
+            <p class="meta">SIGNORA · Corporate signing authority in Türkiye</p>
             <div class="project-lead">
-              <p>I lead development of a system that reads scanned signature circulars to find who can sign, who has to sign together, and when their authority expires. Each record points to the source page so a reviewer can check it.</p>
+              <p>I lead development of SIGNORA. It reads scanned legal documents to identify who can sign for a company, whether a second signature is required and when that authority expires. Reviewers can trace each answer back to the page it came from.</p>
               <dl class="project-evidence">
                 <dt>Review time per document in local testing</dt>
                 <dd aria-label="About 26 minutes down to 6 to 10 minutes">≈26 → 6–10 <small>min</small></dd>
@@ -62,24 +63,24 @@
             </div>
             <details class="activity-details" id="signora-error-analysis">
               <summary>Read the error analysis</summary>
-              <p class="meta">Gold benchmark · 87 documents · 56 development, 31 evaluation</p>
-              <p>I built an 87-document gold benchmark (56 development, 31 evaluation), a field-level scorer and a no-regression gate that every change must pass. On the 31-document evaluation set, SIGNORA reached 91.5% field-level accuracy (2,302/2,517) and 99.6% accuracy on authorization decisions (6,598/6,622), with zero false authorizations.</p>
-              <p>I traced 157 title, date and rule errors to the component that produced them. 58% came from the integration stage (linking values to people and deriving dates), not from the LLM (20%) or rule readers (13%), which shifted engineering effort to the linking logic. During development, I removed a title-inheritance rule that had produced 252 false authorizations.</p>
+              <p class="meta">87 annotated documents · 56 for development · 31 for evaluation</p>
+              <p>I built a benchmark with two scoring levels. On the 31 evaluation documents, the system got 2,302 of 2,517 fields right (91.5%). It answered 6,598 of 6,622 signing questions correctly (99.6%). All 24 errors were false negatives. None granted authority incorrectly on this set.</p>
+              <p>In a separate review across all 87 documents, I traced 157 errors involving titles, dates and signing rules. The integration step accounted for 58% of them. That led us to spend more time on how we linked values to people and derived dates. In an earlier development version, I removed a rule that had incorrectly carried a title over to another person.</p>
             </details>
             <details class="activity-details" id="signora-model-comparison">
-              <summary>Compare Gemma 4 31B, Gemma 4 26B, and Qwen3.8 27B</summary>
-              <p class="meta">Nov 2026 · 9 signature circulars from the development set · same code, gold set, and scorer</p>
+              <summary>What a nine-document model comparison could tell us</summary>
+              <p class="meta">Development sample · November 2026 · 9 documents · 32 signing questions</p>
               <div class="table-scroll">
                 <table class="data-table">
-                  <thead><tr><th scope="col"></th><th scope="col">Gemma 4 31B</th><th scope="col">Gemma 4 26B</th><th scope="col">Qwen3.8 27B</th></tr></thead>
+                  <thead><tr><th scope="col">Metric</th><th scope="col">Gemma 4 31B</th><th scope="col">Gemma 4 26B</th><th scope="col">Qwen 27B</th></tr></thead>
                   <tbody>
-                    <tr><th scope="row">Correct cells</th><td><strong>403 / 431</strong></td><td>375 / 424</td><td>355 / 385</td></tr>
+                    <tr><th scope="row">Correct / scored fields</th><td><strong>403 / 431</strong></td><td>375 / 424</td><td>355 / 385</td></tr>
                     <tr><th scope="row">Correct decisions</th><td>32 / 32</td><td>32 / 32</td><td>30 / 32</td></tr>
                     <tr><th scope="row">Authority-rule cells (of 99)</th><td>89</td><td>87</td><td>58</td></tr>
                   </tbody>
                 </table>
               </div>
-              <p>No model gave a false “yes.” We kept the 31B model because the 26B model missed more header fields. The Qwen result says more about the pipeline than the model: it was tuned for Gemma, Qwen’s reasoning tokens filled the output limits, and two pipeline steps never ran.</p>
+              <p>Both Gemma configurations got all 32 signing decisions right. We kept the 31B version because it missed fewer header fields. The field counts differ across runs, and Qwen hit the output limit before two steps could run in our Gemma-tuned pipeline. These results describe the configurations we tested. They cannot establish a general ranking of the three models.</p>
             </details>
             <p class="small-link"><a href="hackathons.html#hackathon-docex">Explore the DOCEX follow-on</a></p>
           </article>
@@ -87,9 +88,9 @@
             <h3>Reading bank documents at scale</h3>
             <p class="meta">FutureOps · OCR and entity extraction</p>
             <div class="project-lead">
-              <p>I’m the primary technical owner of FutureOps, a production document automation system I co-developed with three colleagues. It reads scanned documents with OCR and extracts entities into structured records. One workflow runs at about 90% extraction accuracy with about 85% of the work automated, saving an estimated 1,000+ hours a month (8+ FTEs under internal capacity assumptions). I’ve delivered 15+ enhancements and fixes since launch.</p>
+              <p>I co-built FutureOps with three colleagues and now lead its technical development. It turns scanned documents into structured records. One workflow reaches about 90% extraction accuracy and automates about 85% of the work. Based on internal capacity estimates, that saves over 1,000 hours a month.</p>
               <dl class="project-evidence">
-                <dt>Documents per month for one type in production</dt>
+                <dt>Documents processed monthly in this workflow</dt>
                 <dd>100,000+</dd>
               </dl>
             </div>
@@ -105,8 +106,8 @@
                 <dd>2.65 million</dd>
               </dl>
             </div>
-            <p class="result">In an internal evaluation over the same period, with similar numbers of customers flagged, recall was about 5% for the bank’s rules and about 30% for GraphSAGE.</p>
-            <p><strong>What I would test next.</strong> I would turn off message passing and test how much of the graph the model can still infer from the same transaction features.</p>
+            <p class="result">For the same evaluation period, GraphSAGE achieved about 30% recall and the existing rules about 5%. The two systems flagged similar numbers of customers for review.</p>
+            <p>The comparison measures the difference between two complete systems. It leaves open how much of the gain came from passing information between accounts.</p>
             <p class="small-link"><a href="first-graph-model.html">What I learned building my first graph model</a></p>
           </article>
           <article class="project" id="docex">
@@ -114,6 +115,16 @@
             <p class="meta">DOCEX · Open source · Hackathon prototype</p>
             <p>I proposed DOCEX and led technical development in a two-person team. Each extracted value quotes literal text from the document, and the app resolves that quote to coordinates on the page so a reviewer can check it.</p>
             <p class="small-link"><a href="https://github.com/ahmetcankaraoglan/openai_codex_hackhathon">Source code on GitHub</a> · <a href="hackathons.html#hackathon-docex">Hackathon details</a></p>
+          </article>
+          <article class="project" id="ocr-benchmark-work">
+            <h3>How do we choose an OCR model for a new document type?</h3>
+            <p class="meta">OCR Playground · ING · In progress</p>
+            <p>A reader can get every number on a page right and still put a value in the wrong column. For a reviewer checking a table, that’s a consequential error.</p>
+            <p>I started an internal OCR playground at ING. Our goal is to give teams a shared place to run several readers on the same pages, inspect their output side by side and repeat the comparison when a model changes.</p>
+            <details class="activity-details" id="ocr-comparison">
+              <summary>What I’ve benchmarked so far</summary>
+              <p>I assembled Turkish bank documents containing tables, handwritten notes, formulas and embedded images. I compared PaddleOCR, EasyOCR, dots.ocr, YOLO-based OCR and Granite-Docling, including v2, on recognition accuracy, text fidelity and latency. We used those comparisons to select a reader for the bank’s OCR pipeline.</p>
+            </details>
           </article>
         </div>
         <details id="other-work" class="more-projects">

@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="Research interests: how training shapes the evidence a model uses, and whether models act on what they encode.">
+  <meta name="description" content="Try four versions of a form to see how two rules can give the same answer. Explore my questions about training order and model behavior.">
   <title>Research | Ahmet Can Karaoğlan</title>
   <meta property="og:type" content="website">
   <meta property="og:locale" content="en_US">
   <meta property="og:site_name" content="Ahmet Can Karaoğlan">
   <meta property="og:title" content="Research | Ahmet Can Karaoğlan">
-  <meta property="og:description" content="Research interests: how training shapes the evidence a model uses, and whether models act on what they encode.">
+  <meta property="og:description" content="Try four versions of a form to see how two rules can give the same answer. Explore my questions about training order and model behavior.">
   <meta property="og:url" content="https://ahmetcankaraoglan.github.io/research.html">
   <meta property="og:image" content="https://ahmetcankaraoglan.github.io/assets/social.jpg">
   <meta property="og:image:width" content="1200">
@@ -41,78 +41,77 @@
   </header>
   <div class="shell">
     <main id="main" tabindex="-1">
-    <div class="page-heading"><h1 id="research-heading">Questions I want to study</h1><p class="page-lede">Can two models trained on the same examples in different orders be equally accurate and still rely on different evidence? This is the question I want to work on, and how I would start testing it.</p></div>
-    <section class="section primary-section" id="research" aria-labelledby="research-heading">
-      
-      <div class="section-body reading">
-        <h3>When does a shortcut give way?</h3>
-        <p>Imagine a form with the code A printed beside Deniz’s name in one table and beside the job title Chair in another. The nearest title is usually correct, but here Director is closer to Deniz’s name. Asked for Deniz’s title, a vision-language model answers Director. Did it miss the link, or did it encode the correct relationship and still choose the nearer title?</p>
-        <p>Choosing the nearest title is a shortcut. Following the code requires matching symbols across two tables. When both work, a correct answer cannot tell me which strategy the model used. Forms let me vary the cues independently and test whether a relationship becomes detectable in a model’s internal states before it guides the model’s answers.</p>
-        <figure class="order-demo" id="binding-example" aria-labelledby="order-demo-title">
-          <figcaption id="order-demo-title" class="binding-title">Try the four versions of one form</figcaption>
-          <p class="binding-label order-demo-flag">Synthetic illustration · not model output</p>
-          <div class="binding-tabs" role="group" aria-label="Form version">
-            <button type="button" data-state="0" aria-pressed="true">Original</button>
-            <button type="button" data-state="1" aria-pressed="false">Move Director closer</button>
-            <button type="button" data-state="2" aria-pressed="false">Swap the letters</button>
-            <button type="button" data-state="3" aria-pressed="false">Both edits</button>
-          </div>
-          <div class="binding-grid">
-            <div class="binding-form order-form">
-              <span class="binding-label">Signature circular · synthetic</span>
-              <div class="order-tables">
-                <table class="order-people">
-                  <thead><tr><th>Name</th><th>Code</th></tr></thead>
-                  <tbody><tr class="is-target"><td>Deniz A.</td><td>A</td></tr><tr><td>Selin K.</td><td>B</td></tr></tbody>
-                </table>
-                <table class="order-titles" aria-live="polite">
-                  <thead><tr><th>Code</th><th>Title</th></tr></thead>
-                  <tbody><tr class="is-nearest is-match"><td>A</td><td>Chair</td></tr><tr><td>B</td><td>Director</td></tr></tbody>
-                </table>
-              </div>
-              <p class="order-legend"><span class="key-nearest">Dashed</span> nearest to Deniz · <span class="key-match">Shaded</span> matches code A</p>
-            </div>
-            <div class="binding-answer" aria-live="polite">
-              <span class="binding-label">Question</span>
-              <strong>What is Deniz’s title?</strong>
-              <dl class="order-cues">
-                <div><dt>Nearest title</dt><dd class="cue-nearest">Chair</dd></div>
-                <div><dt>Code A points to</dt><dd class="cue-match">Chair</dd></div>
-              </dl>
-              <span class="binding-label">Correct answer</span>
-              <span class="binding-result">Chair</span>
-              <p class="binding-note">The cues agree. Both point to Chair.</p>
-            </div>
-          </div>
-        </figure>
-        <p>I would fine-tune a small open-weight vision-language model and its vision encoder. Codes would always be reliable. The nearest title would be correct on 90% of two-person forms in one condition and 50% in the other. I expect a stronger initial bias toward proximity at 90%.</p>
-        <p>For each seed, I would train two copies of the same model on the same examples from the 90% condition. I would place exceptions early in one run and late in the other, match training budgets and end both runs with an identical block.</p>
-        <p>At matched checkpoints, I would track the log odds of the correct title over its nearer rival on unseen layouts where the cues conflict. I expect early exceptions to favor code matching. If the gap vanished during the final block, I would question whether the effect lasts.</p>
-        <h3>Does the model use what it encodes?</h3>
-        <p>At each checkpoint, I would train a linear probe on activations at the name in a vision encoder with full-page attention. Can it recover the correct title on unseen layouts while the model still favors proximity?</p>
-        <p>A successful probe alone would show only that the information was recoverable. On held-out pairs differing only in the codes beside the titles, I would patch those activations from one page into the other. If the model uses these activations to match codes, I expect the patch to shift the log odds toward the donor page’s title.</p>
-        <p class="small-link"><a href="work.html#signora-error-analysis">SIGNORA error analysis</a> · <a href="work.html#graphsage">GraphSAGE case study</a></p>
-      </div>
+    <div class="page-heading">
+      <h1 id="research-heading">What does a model learn to trust?</h1>
+      <p class="page-lede">Two models can give the same answer for different reasons. I’m interested in how the order of training examples shapes those reasons. Here’s a small experiment you can try.</p>
+    </div>
+    <section id="research" aria-labelledby="research-heading">
+      <figure class="order-demo" id="binding-example" aria-labelledby="order-demo-title">
+        <figcaption>
+          <span class="demo-kicker">Interactive example</span>
+          <h2 id="order-demo-title">What is Deniz’s title?</h2>
+          <p>The letter beside each name links it to a title in the other table. Deniz has the letter <strong>A</strong>. Try moving a title, then change just the letters.</p>
+        </figcaption>
+        <div class="variants" role="group" aria-label="Choose a version of the form" hidden>
+          <button type="button" data-state="0" aria-pressed="true">Original</button>
+          <button type="button" data-state="1" aria-pressed="false">Move Director closer</button>
+          <button type="button" data-state="2" aria-pressed="false">Swap letters only</button>
+          <button type="button" data-state="3" aria-pressed="false">Both edits</button>
+        </div>
+        <div class="order-tables">
+          <table class="order-people" aria-label="Names and reference letters">
+            <thead><tr><th scope="col">Name</th><th scope="col">Code</th></tr></thead>
+            <tbody><tr class="is-target"><td>Deniz A.</td><td><span>A</span></td></tr><tr><td>Selin K.</td><td><span>B</span></td></tr></tbody>
+          </table>
+          <table class="order-titles" aria-label="Reference letters and job titles">
+            <thead><tr><th scope="col">Code</th><th scope="col">Title</th></tr></thead>
+            <tbody><tr class="is-nearest is-match"><td><span>A</span></td><td>Chair</td></tr><tr><td><span>B</span></td><td>Director</td></tr></tbody>
+          </table>
+        </div>
+        <div class="order-legend" aria-hidden="true"><span>Nearest to Deniz</span><span>Matches code A</span></div>
+        <div class="outcome" role="status" aria-atomic="true">
+          <dl class="order-cues">
+            <div><dt>Pick the nearest title</dt><dd class="cue-nearest">Chair</dd></div>
+            <div><dt>Follow code A</dt><dd class="cue-match">Chair</dd></div>
+          </dl>
+          <p class="decision"><strong>Correct answer</strong><span class="answer">Chair</span></p>
+          <p class="explanation">Both rules point to Chair. A correct answer here leaves both explanations open.</p>
+        </div>
+        <noscript><p>If Director and its letter B move closer to Deniz, the right answer stays Chair. If only the letters are exchanged, the right answer becomes Director.</p></noscript>
+      </figure>
+      <p class="demo-caption">This illustration compares two rules on a synthetic form. It shows no model predictions.</p>
     </section>
     <section class="section" id="preliminary" aria-labelledby="prelim-heading">
-      <h2 class="section-label" id="prelim-heading">Where it started</h2>
+      <h2 class="section-label" id="prelim-heading">Research questions</h2>
       <div class="section-body reading">
-        <h3>What we never asked the model</h3>
-        <p class="meta">SIGNORA · ING</p>
-        <p>At ING, I designed <a href="work.html#signora">SIGNORA</a> to identify who can sign on a company’s behalf. On one document, it marked eight job titles as missing. I found all eight in the logs. The model had read them correctly, but our deterministic matching routine had failed to assign them to the right people. We began evaluating extraction and matching separately. Since every model’s output went through the same routine, we had never asked the models themselves which title belonged to whom.</p>
+        <h3>What would make me trust the result?</h3>
+        <p>A model that always says “Chair” would pass the first two versions. Swapping the letters exposes its mistake. That’s why I’d test both when an answer should change and when it should stay the same.</p>
+        <h3>How long does the first exception matter?</h3>
+        <p>Suppose two models see the same stack of forms. One gets a misleading layout near the top of the stack. The other sees hundreds of neatly aligned rows first. After both reach the last page, would they still disagree on a new layout?</p>
+        <p>I’m especially curious about the point in training when a model can read both letters correctly but still chooses the nearest title. What has to change before the letters influence its answer?</p>
+      </div>
+    </section>
+    <section class="section" id="ocr-benchmark" aria-labelledby="ocr-heading">
+      <h2 class="section-label" id="ocr-heading">In practice</h2>
+      <div class="section-body reading">
+        <h3>Where I ran into this problem</h3>
+        <p>At ING, I can check a document reader against a transcription. To check who holds a particular job title, I also need the links between names and titles. In <a href="work.html#signora-error-analysis">SIGNORA</a>, we score those steps separately. The <a href="work.html#ocr-benchmark-work">OCR playground we’re developing</a> focuses on the reading step.</p>
+        <p>A transaction graph raises a similar question. I can trace a path between two accounts. How much does that path matter to a prediction? I wrote about <a href="first-graph-model.html">what remains visible when you switch off message passing</a>.</p>
       </div>
     </section>
     <section class="section" id="related" aria-labelledby="related-heading">
-      <h2 class="section-label" id="related-heading">Related work</h2>
-      <div class="section-body reading">
-        <ul class="ref-list">
-          <li>Chen, Shwartz-Ziv, Cho, Leavitt, Saphra. <a href="https://proceedings.iclr.cc/paper_files/paper/2024/hash/3e8df255a03b383f30abe09203770213-Abstract-Conference.html">Sudden Drops in the Loss: Syntax Acquisition, Phase Transitions, and Simplicity Bias in MLMs</a>. ICLR 2024.</li>
-          <li>Cohen and Mooney. <a href="https://proceedings.mlr.press/v306/cohen26d.html">MET-Bench: Multimodal Entity Tracking for Evaluating the Limitations of Vision-Language and Reasoning Models</a>. ICML 2026.</li>
-          <li>Juneja, Bansal, Cho, Sedoc, Saphra. <a href="https://arxiv.org/abs/2205.12411">Linear Connectivity Reveals Generalization Strategies</a>. ICLR 2023.</li>
-          <li>Kim and Schuster. <a href="https://aclanthology.org/2023.acl-long.213/">Entity Tracking in Language Models</a>. ACL 2023.</li>
-          <li>Qin, Saphra, Alvarez-Melis. <a href="https://doi.org/10.18653/v1/2025.emnlp-main.593">Data Drives Unstable Hierarchical Generalization in LMs</a>. EMNLP 2025.</li>
-          <li>Saravanan, Tapaswi, Gandhi. <a href="https://arxiv.org/abs/2505.22200">Investigating Mechanisms for In-Context Vision Language Binding</a>. CVPR Workshops (MIV) 2025.</li>
-          <li>Yi, Minot, Lee. <a href="https://aclanthology.org/2026.akbc-1.16/">GRACE: Graph-Grounded Reflective Agent Copilot Engine for Expert-in-the-Loop Knowledge Expansion</a>. AKBC 2026.</li>
+      <h2 class="section-label" id="related-heading">Reading notes</h2>
+      <div class="section-body">
+        <ul class="paper-notes">
+          <li><a href="https://aclanthology.org/2025.emnlp-main.593/">Data Drives Unstable Hierarchical Generalization in LMs</a>
+            <span class="meta">Qin, Saphra &amp; Alvarez-Melis · EMNLP 2025</span>
+            <p>If changing the random seed changes the rule a model learns, I want to see each run before looking at the average.</p></li>
+          <li><a href="https://arxiv.org/abs/2205.12411">Linear Connectivity Reveals Generalization Strategies</a>
+            <span class="meta">Juneja et al. · ICLR 2023</span>
+            <p>Where would I look for the first disagreement between two models that score equally well on familiar examples?</p></li>
+          <li><a href="https://arxiv.org/abs/2505.22200">Investigating Mechanisms for In-Context Vision Language Binding</a>
+            <span class="meta">Saravanan, Tapaswi &amp; Gandhi · CVPR Workshops 2025</span>
+            <p>If two labels change places, can I trace how the model updates the link between each label and its object?</p></li>
         </ul>
       </div>
     </section>
@@ -122,15 +121,6 @@
         <ul class="ref-list">
           <li>Karaoğlan, A. C., Tosun, E., Uçar, A., &amp; Karaderili, M. (2020). Foreign Object Detection with High Accuracy Lidar Sensor. In <em>LIFT UP Industry-Focused Undergraduate Graduation Projects Proceedings 2019–2020</em>. Turkish Aerospace Industries (TUSAŞ); Hakim Yayıncılık. ISBN 978-605-9439-62-6.</li>
         </ul>
-      </div>
-    </section>
-    <section class="section" id="ocr-benchmark" aria-labelledby="ocr-heading">
-      <h2 class="section-label" id="ocr-heading">Groundwork</h2>
-      <div class="section-body reading">
-        <h3>How much of the error comes from reading the text?</h3>
-        <p class="meta">OCR benchmark · Turkish bank documents · ING internal R&amp;D</p>
-        <p>Before testing whether a model links facts correctly, I needed to know how well it reads them. I built an evaluation set from bank documents with tables, handwritten notes, formulas, and embedded images, and compared PaddleOCR, EasyOCR, dots.ocr, YOLO-based OCR, and IBM’s Granite-Docling models, including Granite-Docling v2.</p>
-        <p>I compared them on accuracy, latency, and text fidelity. The results decided which model went into production for the bank-wide OCR pipeline. This is the same separation the research question needs: reading errors on one side, linking errors on the other.</p>
       </div>
     </section>
     </main>
