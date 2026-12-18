@@ -42,8 +42,8 @@
   <div class="shell">
     <main id="main" tabindex="-1">
     <div class="page-heading">
-      <h1 id="research-heading">What does a model learn to trust?</h1>
-      <p class="page-lede">Two models can give the same answer for different reasons. I’m interested in how the order of training examples shapes those reasons. Here’s a small experiment you can try.</p>
+      <h1 id="research-heading">Questions I want to study</h1>
+      <p class="page-lede">Can two models trained on the same examples in different orders achieve similar accuracy yet rely on different evidence? I want to understand when these preferences emerge during training and how long they persist.</p>
     </div>
     <section id="research" aria-labelledby="research-heading">
       <figure class="order-demo" id="binding-example" aria-labelledby="order-demo-title">
@@ -88,7 +88,9 @@
         <p>A model that always says “Chair” would pass the first two versions. Swapping the letters exposes its mistake. That’s why I’d test both when an answer should change and when it should stay the same.</p>
         <h3>How long does the first exception matter?</h3>
         <p>Suppose two models see the same stack of forms. One gets a misleading layout near the top of the stack. The other sees hundreds of neatly aligned rows first. After both reach the last page, would they still disagree on a new layout?</p>
-        <p>I’m especially curious about the point in training when a model can read both letters correctly but still chooses the nearest title. What has to change before the letters influence its answer?</p>
+        <p>Could a model already represent the correct relationship between a name and a title while its answers still follow proximity? I want to understand how much time passes between learning a relationship and beginning to use it.</p>
+        <h3>Can we predict where a model will fail?</h3>
+        <p>Two models might finish training with nearly identical scores. I’d like to know whether their responses to early exceptions can help predict where their answers will diverge on a task neither has seen before.</p>
       </div>
     </section>
     <section class="section" id="ocr-benchmark" aria-labelledby="ocr-heading">
