@@ -17,7 +17,6 @@ updateLocation();
   const album = document.querySelector('.story-prints');
   const viewer = document.getElementById('origin-photo-dialog') || document.createElement('dialog');
   const supported = typeof viewer.showModal === 'function';
-  let active = 0;
   let opener;
   let raised;
   let swipedUntil = 0;
@@ -53,34 +52,28 @@ updateLocation();
     viewer.id ||= 'photo-viewer';
     viewer.className = 'photo-viewer';
     viewer.setAttribute('aria-label','Photo viewer');
-    viewer.innerHTML = '<div class="pv-actions"><button type="button" data-prev aria-label="Previous photo">←</button><span class="pv-count"></span><button type="button" data-next aria-label="Next photo">→</button><button type="button" data-close autofocus>Close</button></div><img alt=""><p aria-live="polite"></p>';
+    viewer.innerHTML = '<div class="pv-actions"><button type="button" data-close autofocus>Close</button></div><img alt=""><p aria-live="polite"></p>';
     if (!viewer.isConnected) document.body.append(viewer);
     viewer.querySelector('[data-close]').onclick = () => viewer.close();
-    viewer.querySelector('[data-next]').onclick = () => show(active + 1);
-    viewer.querySelector('[data-prev]').onclick = () => show(active - 1);
-    viewer.addEventListener('keydown', e => {
-      if (e.key === 'ArrowRight') show(active + 1);
-      if (e.key === 'ArrowLeft') show(active - 1);
-    });
     viewer.addEventListener('click', e => {
       if (e.target !== viewer) return;
       const r = viewer.getBoundingClientRect();
       if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) viewer.close();
     });
     viewer.addEventListener('close', () => {
-      viewer.querySelector('img').removeAttribute('src');
+      const big = viewer.querySelector('img');
+      big.onerror = null;
+      big.removeAttribute('src');
       opener?.focus({preventScroll:true});
     });
   }
-  function show(number) {
-    active = (number + photos.length) % photos.length;
-    const img = photos[active], big = viewer.querySelector('img');
+  function show(img) {
+    const big = viewer.querySelector('img');
     const largest = img.getAttribute('srcset')?.split(',').pop().trim().split(/\s+/)[0];
     const fallback = img.currentSrc || img.src;
     big.onerror = () => { big.onerror = null; big.src = fallback; };
     big.alt = img.alt;
     big.src = largest || fallback;
-    viewer.querySelector('.pv-count').textContent = (active + 1) + ' / ' + photos.length;
     const caption = img.closest('figure')?.querySelector('figcaption');
     viewer.querySelector('p').textContent = caption && !img.closest('.mentoring-photos') ?
       caption.textContent.trim().split(' · LinkedIn')[0].replace(' Open for full size.', '') : img.alt;
@@ -97,7 +90,7 @@ updateLocation();
     function open() {
       lower();
       opener = control;
-      show(photos.indexOf(getPhoto()));
+      show(getPhoto());
       viewer.showModal();
     }
     control.addEventListener('keydown', e => {
